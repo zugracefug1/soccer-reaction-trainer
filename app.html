@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<!--
+  축구 반응 훈련 (Soccer Reaction Trainer)  app.html  v1.0.0
+  ─────────────────────────────────────────────
+  축구 선수용 휴대폰 훈련 화면. Streamlit(app.py)이 로그인한 뒤 이 파일을 띄움.
+  모든 측정은 휴대폰 브라우저 안에서 해서, 서버를 오가는 지연이 기록에 섞이지 않음.
+
+  현재 기능
+  - 오늘: 컨디션 점수(최근 7일 평균과 비교), 반응 속도·빠른 발·몸 느낌, 통증 안내, 오늘 계획(날마다 바뀜), 연속 일수
+  - 컨디션 체크(매일 같은 3단계): 몸 상태 문답 → 화면 반응 테스트 10회(중간값) → 빠른 발 10초(+ReactionX 평균 선택 입력)
+  - 훈련 9가지
+      주요 움직임: 첫 발 반응 / 숄더 체크 후 턴 / 감속과 멈춤 (음성·화면 신호)
+      주변시: 시선 고정 숫자 찾기(정확도·반응 시간·단계 자동 조절) / 공 받기 전 좌우 확인
+      거리 감각: 콘 거리 맞히기(오차 %) / 목표 콘 패스(맞힌 개수)
+      협응: 리듬 스텝(박자 점점 빠르게) / 색 맞춰 좌우 터치(정확도·반응 시간)
+  - ReactionX 기록 넣기(모드·평균·가장 빠른·카운트)
+  - 기록: 14일 컨디션 막대, 영역별 점수와 변화, 회복(통증) 기록, 최근 훈련, 주간 요약 복사, 백업·복원
+  - 회복 배려: 통증 3 이상이면 그날은 뛰는 훈련을 빼고 가벼운 시각·손 훈련만 보여줌(진단하지 않음)
+  - 기록은 이 기기 브라우저에 로그인 아이디별로 저장
+
+  변경 이력
+  v1.0.0 (2026-12-19) 첫 버전. 시안(오늘·컨디션 체크·주변시 훈련·기록) 구현, 로그인 아이디별 저장, 선수 이름 표시 없음
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>축구 반응 훈련</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#0e3b2c;--deep:#081f17;--card:#164c39;--chip:#2d6b53;--ink:#f4f7f2;--sub:#b9d3c6;--acc:#ff7a3d;--paper:#f4f7f2;--dark:#10231b;--mute:#44614f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans KR',sans-serif;-webkit-tap-highlight-color:transparent}
+#wrap{display:flex;flex-direction:column;height:100vh}
+#app{flex:1;overflow-y:auto;padding:20px 18px 24px}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--deep);border-top:1px solid #1f5a44}
+nav button{background:none;border:0;color:var(--sub);font:inherit;font-size:13px;padding:10px 0 12px;min-height:52px}
+nav button.on{color:var(--acc);font-weight:700}
+h1{margin:0;font-size:24px;font-weight:900;line-height:1.25}
+h2{margin:0;font-size:18px;font-weight:700}
+.sub{font-size:13px;color:var(--sub)}
+.col{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;align-items:center}
+.between{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.paper{background:var(--paper);color:var(--dark);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.paper .sub{color:var(--mute)}
+.card{background:var(--card);border-radius:14px;padding:12px 14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{background:#e6eee9;border-radius:12px;padding:10px}
+.tile b{display:block;font-size:18px}
+.big{font-size:52px;font-weight:900;line-height:1}
+.bar{height:8px;background:#dfe8e2;border-radius:4px;position:relative}
+.bar i{display:block;height:8px;background:var(--acc);border-radius:4px}
+.bar u{position:absolute;top:-4px;width:2px;height:16px;background:var(--dark)}
+button,.btn{font:inherit}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:900;background:var(--acc);color:var(--dark);text-align:center;min-height:52px;cursor:pointer}
+.btn.ghost{background:var(--card);color:var(--ink);font-weight:700}
+.btn.small{padding:10px;font-size:15px;min-height:44px}
+.plan{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:12px 14px;border:0;color:var(--ink);text-align:left;width:100%;cursor:pointer}
+.num{width:30px;height:30px;flex:none;border-radius:15px;background:var(--chip);font-weight:900;display:flex;align-items:center;justify-content:center}
+.plan.next .num{background:var(--acc);color:var(--dark)}
+.plan.done .num{background:#9bd6b5;color:var(--dark)}
+.plan b{display:block;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:0;border-radius:20px;padding:8px 12px;background:var(--chip);color:var(--ink);font-size:14px;min-height:40px}
+.chips button.on{background:var(--acc);color:var(--dark);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.steps i{height:6px;border-radius:3px;background:var(--chip)}
+.steps i.on{background:var(--acc)}
+.pad{border-radius:22px;min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;user-select:none;touch-action:manipulation;cursor:pointer}
+.pad .t{font-size:30px;font-weight:900;line-height:1.2}
+input[type=number],input[type=text],select,textarea{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:12px;border:2px solid var(--chip);background:var(--deep);color:var(--ink)}
+label{font-size:14px;color:var(--sub);display:block;margin-bottom:4px}
+.field{position:relative;border:2px solid #1f5a44;border-radius:22px;height:52vh;min-height:320px;background:var(--deep)}
+.dot{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:9px;background:var(--ink)}
+.slot{position:absolute;width:64px;height:64px;border-radius:16px;border:2px dashed var(--chip);background:transparent;color:var(--dark);font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0}
+.slot.show{background:var(--acc);border-color:var(--acc)}
+.cue{border-radius:22px;min-height:46vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--deep);text-align:center}
+.cue .a{font-size:110px;line-height:1;font-weight:900}
+.cue .l{font-size:30px;font-weight:900}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px}
+.bars i{flex:1;border-radius:4px 4px 0 0}
+.abar{height:10px;background:var(--card);border-radius:5px}
+.abar i{display:block;height:10px;background:var(--acc);border-radius:5px}
+.paper .abar{background:#dfe8e2}
+.warn{background:#5a2a17;border-radius:14px;padding:12px 14px;font-size:14px}
+.list{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.list div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #1f5a44;padding-bottom:6px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd9c2;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="wrap"><main id="app"></main>
+<nav id="nav">
+<button data-t="home">오늘</button><button data-t="train">훈련</button><button data-t="hist">기록</button><button data-t="set">설정</button>
+</nav></div>
+<script>
+{
+const VER='1.0.0';
+const USER=__USER__;
+const KEY='srt.v1.'+USER;
+const blank=()=>({checks:[],sessions:[],rx:[],lvl:{},sound:true});
+let D=load();
+function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return blank()}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):0};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function dk(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+const today=()=>dk(new Date());
+function daysAgo(n){const d=new Date();d.setDate(d.getDate()-n);return dk(d)}
+const dayNo=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const WD='일월화수목금토';
+function prettyDate(s){const [y,m,d]=s.split('-').map(Number);const w=new Date(y,m-1,d).getDay();return m+'월 '+d+'일 '+WD[w]+'요일'}
+const short=s=>{const [y,m,d]=s.split('-').map(Number);return m+'/'+d};
+
+/* 소리 */
+let ac=null;
+function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(f,ms){if(!D.sound)return;try{unlock();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f||880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.3,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+(ms||120)/1000);o.start();o.stop(ac.currentTime+(ms||120)/1000)}catch(e){}}
+function say(t){if(!D.sound)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
+
+/* 타이머: 화면을 바꾸면 모두 멈춤 */
+let timers=[],runId=0,paused=false;
+function later(fn,ms){const t=setTimeout(fn,ms);timers.push(t);return t}
+function stopAll(){runId++;paused=false;timers.forEach(clearTimeout);timers=[];try{speechSynthesis.cancel()}catch(e){}}
+function tick(ms,id){return new Promise(r=>later(()=>{if(id===runId)r()},ms))}
+async function wait(ms,id){let left=ms;while(left>0){await tick(100,id);if(!paused)left-=100}}
+
+/* 훈련 목록 */
+const AREAS={move:'주요 움직임',vision:'주변시',dist:'거리 감각',coord:'협응'};
+const DRILLS=[
+{id:'first',area:'move',name:'첫 발 반응',min:6,type:'cue',run:true,desc:'콘 4개를 앞·뒤·왼쪽·오른쪽 3m에 두고 가운데 서요. 신호가 나오면 그 방향 콘까지 첫 발부터 빠르게 치고 나갔다가 돌아와요.',cues:[['왼쪽','←','#3d8bff'],['오른쪽','→','#ff7a3d'],['앞','↑','#2fbf71'],['뒤','↓','#f4c430']],reps:8,sets:3,gap:[2800,4500],rest:40},
+{id:'turn',area:'move',name:'숄더 체크 후 턴',min:6,type:'cue',run:true,desc:'공을 받는 자세로 서요. "확인" 소리에 어깨 너머로 뒤를 보고, 이어서 나오는 방향으로 몸을 돌려 3걸음 치고 나가요.',pre:'확인',cues:[['왼쪽 턴','↶','#3d8bff'],['오른쪽 턴','↷','#ff7a3d']],reps:8,sets:3,gap:[3000,5000],rest:40},
+{id:'stop',area:'move',name:'감속과 멈춤',min:5,type:'cue',run:true,alt:true,desc:'가볍게 앞으로 뛰다가 "멈춰" 소리에 2걸음 안에 멈추고, "가" 소리에 다시 출발해요.',cues:[['가','▶','#2fbf71'],['멈춰','■','#e5484d']],reps:10,sets:3,gap:[1500,3500],rest:40},
+{id:'fix',area:'vision',name:'시선 고정 숫자 찾기',min:4,type:'periph',run:false,desc:'가운데 점만 보세요. 가장자리에 숫자가 뜨면 소리 내어 말하고 그 자리를 터치해요. 잘 맞히면 다음에는 숫자가 더 짧게, 더 많은 자리에 떠요.'},
+{id:'scan',area:'vision',name:'공 받기 전 좌우 확인',min:4,type:'cue',run:false,desc:'벽 패스나 제자리 드리블을 하다가 신호가 울리면 고개를 돌려 좌우를 보고, 본 것(사람, 콘 색)을 소리 내어 말해요.',cues:[['확인','◎','#3d8bff']],reps:10,sets:2,gap:[3000,6000],rest:30},
+{id:'guess',area:'dist',name:'콘 거리 맞히기',min:6,type:'dist',run:false,desc:'화면에 나온 거리만큼 눈대중으로 콘을 놓은 다음, 줄자나 걸음으로 재서 실제 거리를 넣어요.'},
+{id:'pass',area:'dist',name:'목표 콘 패스',min:6,type:'cue',run:false,hits:true,desc:'5m·10m·15m에 색이 다른 콘을 놓아요. 부르는 거리의 콘으로 패스하고, 끝나면 맞힌 개수를 넣어요.',cues:[['5미터','5','#2fbf71'],['10미터','10','#f4c430'],['15미터','15','#ff7a3d']],reps:10,sets:1,gap:[6000,8000],rest:0},
+{id:'rhythm',area:'coord',name:'리듬 스텝',min:5,type:'metro',run:true,desc:'박자 소리에 맞춰 제자리 스텝을 해요. "바꿔" 소리에 패턴이 바뀌고 박자가 점점 빨라져요.'},
+{id:'cross',area:'coord',name:'색 맞춰 좌우 터치',min:3,type:'tap',run:false,desc:'파란색이 나오면 왼쪽, 주황색이 나오면 오른쪽을 터치해요. 공이 뜨는 위치가 아니라 색을 보고 판단해요.'}
+];
+const drill=id=>DRILLS.find(d=>d.id===id);
+
+function todayCheck(){return D.checks.find(c=>c.date===today())}
+function doneToday(id){return D.sessions.some(s=>s.date===today()&&s.drill===id)}
+function plan(){
+ const n=dayNo(),c=todayCheck();
+ if(c&&c.pain>=3)return ['fix','cross'];
+ const mv=['first','turn','stop'][n%3],vi=['fix','scan'][n%2],third=n%2?(Math.floor(n/2)%2?'guess':'pass'):(Math.floor(n/2)%2?'rhythm':'cross');
+ return [mv,vi,third];
+}
+function tomorrowArea(){const n=dayNo()+1;return n%2?'거리 감각':'협응'}
+
+/* 컨디션 점수 */
+function baseline(f){const xs=D.checks.filter(c=>c.date!==today()&&c[f]>0).slice(-7).map(c=>c[f]);return xs.length?median(xs):0}
+function calc(c){
+ const w=((c.sleep+c.fatigue+c.sore-3)/12)*40;
+ const brt=baseline('rt'),bf=baseline('feet');
+ const r=brt&&c.rt?clamp(15+(brt/c.rt-1)*150,0,30):15;
+ const f=bf&&c.feet?clamp(15+(c.feet/bf-1)*150,0,30):15;
+ return Math.round(w+r+f);
+}
+function streak(){const days=new Set([...D.checks.map(c=>c.date),...D.sessions.map(s=>s.date)]);let n=0,i=days.has(today())?0:1;while(days.has(daysAgo(i))){n++;i++}return n}
+
+/* 화면 */
+let tab='home';
+function nav(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+function go(fn,...a){stopAll();app.scrollTop=0;fn(...a)}
+document.getElementById('nav').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;unlock();nav(t.dataset.t);go({home:home,train:train,hist:hist,set:settings}[t.dataset.t])});
+function bind(sel,fn){app.querySelectorAll(sel).forEach(el=>el.addEventListener('click',e=>{unlock();fn(el,e)}))}
+
+function home(){
+ nav('home');
+ const c=todayCheck(),prev=D.checks.filter(x=>x.date!==today()).slice(-7).map(x=>x.score),pa=prev.length?Math.round(avg(prev)):0;
+ let card;
+ if(c){
+  const d=c.score-pa,txt=!prev.length?'첫 기록이에요. 며칠 쌓이면 평소와 비교해요':d>=5?'평소보다 좋아요':d>=2?'평소보다 조금 좋아요':d>-2?'평소와 비슷해요':d>-5?'평소보다 조금 낮아요':'평소보다 낮아요. 오늘은 강도를 낮춰도 좋아요';
+  const pain=c.pain>=3?'통증 '+c.pain+' / 10 · 오늘은 뛰는 훈련을 빼고 가벼운 훈련만 해요. 통증이 이어지면 코치님이나 병원과 상의해 주세요.':'부상 부위 통증 '+c.pain+' / 10 · 오늘은 정해진 강도로 해도 돼요';
+  card=`<div class="paper"><div class="sub">오늘 컨디션</div><div class="row" style="align-items:baseline"><div class="big">${c.score}</div><div style="font-weight:700;color:#c4501b">${txt}</div></div>
+  ${prev.length?`<div class="bar"><i style="width:${clamp(c.score,0,100)}%"></i><u style="left:${clamp(pa,0,100)}%"></u></div><div class="sub" style="font-size:12px">검은 선은 최근 7일 평균 ${pa}</div>`:''}
+  <div class="tiles"><div class="tile"><span class="sub">반응 속도</span><b>${(c.rt/1000).toFixed(2)}초</b></div><div class="tile"><span class="sub">빠른 발</span><b>${c.feet?c.feet+'회':'-'}</b></div><div class="tile"><span class="sub">몸 느낌</span><b>${((c.sleep+c.fatigue+c.sore)/3).toFixed(1)} / 5</b></div></div>
+  <div style="font-size:13px">${pain}</div></div>`;
+ }else card=`<div class="paper"><div class="sub">오늘 컨디션</div><div style="font-size:20px;font-weight:900">아직 오늘 체크를 안 했어요</div><div class="sub">매일 같은 순서로 5분이면 끝나요. 날마다 비교하려면 비슷한 시간에 하는 게 좋아요.</div></div>`;
+ const p=plan(),items=[{id:'check',name:'동적 워밍업 + 컨디션 체크',sub:'매일 같은 순서 · 5분',done:!!c}].concat(p.map(id=>{const d=drill(id);return {id,name:d.name,sub:AREAS[d.area]+' · '+d.min+'분',done:doneToday(id)}}));
+ const total=5+p.reduce((s,id)=>s+drill(id).min,0),next=items.findIndex(i=>!i.done);
+ app.innerHTML=`<div class="col">
+ <div class="between" style="align-items:flex-end"><div><div class="sub">${prettyDate(today())}</div><h1>오늘 훈련</h1></div><div class="sub">${streak()?'연속 '+streak()+'일째':''}</div></div>
+ ${card}
+ <div class="between"><h2>오늘 계획 ${total}분</h2><div class="sub" style="font-size:12px">내일은 ${tomorrowArea()}</div></div>
+ <div class="col" style="gap:8px">${items.map((it,i)=>`<button class="plan ${it.done?'done':i===next?'next':''}" data-id="${it.id}"><span class="num">${it.done?'✓':i+1}</span><span style="flex:1"><b>${esc(it.name)}</b><span class="sub" style="font-size:12px">${esc(it.sub)}</span></span></button>`).join('')}</div>
+ ${next<0?'<div class="card" style="text-align:center;font-weight:700">오늘 계획을 모두 마쳤어요. 수고했어요!</div>':`<button class="btn" id="go">${next===0?'컨디션 체크 시작':esc(items[next].name)+' 시작'}</button>`}
+ <div class="sub" style="text-align:center;font-size:12px">ReactionX 라이트가 없어도 모든 훈련을 할 수 있어요</div></div>`;
+ const open=id=>id==='check'?go(check):go(intro,id);
+ bind('.plan',el=>open(el.dataset.id));
+ bind('#go',()=>open(items[next].id));
+}
+
+/* 컨디션 체크 */
+function check(){
+ nav('home');
+ const c={date:today(),sleep:0,fatigue:0,sore:0,pain:-1,rt:0,feet:0,rx:0};
+ const Q=[['sleep','어젯밤 잠',['못 잤어요','조금 부족','보통','잘 잤어요','아주 잘 잤어요']],['fatigue','피로',['많이 피곤','피곤','보통','괜찮아요','개운해요']],['sore','근육 뻐근함',['많이 뻐근','뻐근','조금','거의 없음','없음']]];
+ function step1(){
+  app.innerHTML=`<div class="col">${head('컨디션 체크',1)}<div class="sub">동적 워밍업(가벼운 조깅, 무릎 들기, 사이드 스텝 2~3분)을 먼저 하고 시작해요. 1 / 3 몸 상태</div>
+  ${Q.map(([k,t,o])=>`<div class="card col" style="gap:8px"><b>${t}</b><div class="chips" data-k="${k}">${o.map((x,i)=>`<button data-v="${i+1}" class="${c[k]===i+1?'on':''}">${x}</button>`).join('')}</div></div>`).join('')}
+  <div class="card col" style="gap:8px"><b>부상 부위 통증 (0 없음 ~ 10 매우 심함)</b><div class="chips" data-k="pain">${[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<button data-v="${i}" class="${c.pain===i?'on':''}">${i}</button>`).join('')}</div></div>
+  <button class="btn" id="n">다음: 반응 테스트</button></div>`;
+  bindBack();
+  bind('.chips button',el=>{c[el.parentNode.dataset.k]=+el.dataset.v;el.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===el))});
+  bind('#n',()=>{if(!c.sleep||!c.fatigue||!c.sore||c.pain<0){toast('네 가지를 모두 골라 주세요');return}step2()});
+ }
+ function step2(){
+  stopAll();const id=runId,times=[];let state='idle',t0=0;
+  app.innerHTML=`<div class="col">${head('컨디션 체크',2)}<div class="sub">2 / 3 반응 테스트 · 10번 재서 가운데 값을 써요</div>
+  <div class="pad" id="pad" style="background:var(--card)"><div class="sub" id="cnt" style="color:inherit">0 / 10회</div><div class="t" id="msg">눌러서 시작</div><div id="hint" style="font-size:13px">색이 바뀌면 바로 터치해요. 먼저 누르면 다시 해요.</div></div>
+  <div class="sub" id="last">지난 기록</div></div>`;
+  bindBack();
+  const pad=document.getElementById('pad'),msg=document.getElementById('msg');
+  function arm(){state='wait';pad.style.background='var(--card)';pad.style.color='var(--ink)';msg.textContent='기다려요…';later(()=>{if(id!==runId||state!=='wait')return;state='go';pad.style.background='var(--acc)';pad.style.color='var(--dark)';msg.textContent='터치!';t0=performance.now()},rnd(1500,4000))}
+  pad.addEventListener('pointerdown',e=>{e.preventDefault();unlock();
+   if(state==='idle'){arm();return}
+   if(state==='wait'){timers.forEach(clearTimeout);timers=[];state='early';pad.style.background='#5a2a17';msg.textContent='너무 빨라요! 다시';later(arm,1200);return}
+   if(state==='go'){const t=performance.now()-t0;state='done';times.push(t);beep(990,60);
+    document.getElementById('cnt').textContent=times.length+' / 10회';document.getElementById('last').textContent='지난 기록  '+times.slice(-6).map(x=>(x/1000).toFixed(2)).join('  ');
+    msg.textContent=(t/1000).toFixed(2)+'초';
+    if(times.length>=10){c.rt=Math.round(median(times));later(step3,900)}else later(arm,900)}
+  });
+ }
+ function step3(){
+  stopAll();const id=runId;
+  app.innerHTML=`<div class="col">${head('컨디션 체크',3)}<div class="sub">반응 테스트 가운데 값 ${(c.rt/1000).toFixed(2)}초 · 3 / 3 빠른 발 10초</div>
+  <div class="card col" style="gap:8px"><b>제자리 빠른 발 10초</b><div class="sub">휴대폰을 바닥에 두고 시작을 누르세요. "시작" 소리에 제자리에서 최대한 빠르게 발을 구르고, "그만" 소리에 멈춘 뒤 한쪽 발이 땅에 닿은 횟수를 세어 넣어요.</div>
+  <div class="pad" id="ft" style="min-height:160px;background:var(--deep)"><div class="t" id="fm">시작</div></div></div>
+  <div><label for="feet">한쪽 발 횟수</label><input id="feet" type="number" inputmode="numeric" min="0" max="200" placeholder="예: 40"></div>
+  <div><label for="rx">ReactionX 스탠더드 20회 평균(초) · 선택</label><input id="rx" type="number" inputmode="decimal" step="0.01" min="0" placeholder="예: 0.62"></div>
+  <button class="btn" id="sv">저장하고 오늘 화면으로</button></div>`;
+  bindBack();
+  let running=false;
+  bind('#ft',async()=>{if(running)return;running=true;const fm=document.getElementById('fm');
+   for(const n of ['3','2','1']){fm.textContent=n;beep(660,100);await wait(1000,id)}
+   fm.textContent='시작!';beep(1100,300);say('시작');
+   for(let s=10;s>0;s--){fm.textContent=s;await wait(1000,id)}
+   fm.textContent='그만!';beep(440,500);say('그만');running=false;later(()=>{fm.textContent='다시 하려면 터치'},2000);document.getElementById('feet').focus()});
+  bind('#sv',()=>{c.feet=+document.getElementById('feet').value||0;c.rx=+document.getElementById('rx').value||0;c.score=calc(c);
+   D.checks=D.checks.filter(x=>x.date!==today());D.checks.push(c);save();say('저장했어요');go(home)});
+ }
+ step1();
+}
+function head(t,s){return `<div class="row"><button class="btn ghost small" id="back" style="width:auto;padding:0 14px" aria-label="뒤로">←</button><h1 style="font-size:22px">${t}</h1></div>${s?`<div class="steps">${[1,2,3].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`:''}`}
+function bindBack(fn){bind('#back',()=>go(fn||home))}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#10231b;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:9';document.body.appendChild(d);setTimeout(()=>d.remove(),1800)}
+
+/* 훈련 목록 */
+function train(){
+ nav('train');
+ const c=todayCheck(),hurt=c&&c.pain>=3;
+ app.innerHTML=`<div class="col"><h1>훈련</h1>
+ ${hurt?'<div class="warn">오늘은 통증이 '+c.pain+'이라 뛰는 훈련은 잠가 두었어요. 시각·손 훈련만 해요.</div>':''}
+ ${Object.entries(AREAS).map(([a,an])=>`<h2>${an}</h2><div class="col" style="gap:8px">${DRILLS.filter(d=>d.area===a).map(d=>{const off=hurt&&d.run;return `<button class="plan ${doneToday(d.id)?'done':''}" data-id="${d.id}" ${off?'disabled style="opacity:.45"':''}><span class="num">${doneToday(d.id)?'✓':'▶'}</span><span style="flex:1"><b>${d.name}</b><span class="sub" style="font-size:12px">${d.min}분${off?' · 오늘은 쉬어요':''}</span></span></button>`}).join('')}</div>`).join('')}
+ <h2>ReactionX 기록 넣기</h2><button class="plan" id="rxb"><span class="num">+</span><span style="flex:1"><b>라이트로 한 훈련 결과 저장</b><span class="sub" style="font-size:12px">모드, 평균, 가장 빠른 기록, 카운트</span></span></button></div>`;
+ bind('.plan[data-id]',el=>{if(!el.disabled)go(intro,el.dataset.id)});
+ bind('#rxb',()=>go(rxForm));
+}
+function rxForm(){
+ const modes=['스탠더드','동기화 모드','순서','진위','집중하다','차이점 찾기'];
+ app.innerHTML=`<div class="col">${head('ReactionX 기록')}
+ <div><label for="m">모드</label><select id="m">${modes.map(m=>`<option>${m}</option>`).join('')}</select></div>
+ <div><label for="av">평균(초)</label><input id="av" type="number" step="0.01" inputmode="decimal"></div>
+ <div><label for="fa">가장 빠른(초)</label><input id="fa" type="number" step="0.01" inputmode="decimal"></div>
+ <div><label for="ct">카운트</label><input id="ct" type="number" inputmode="numeric"></div>
+ <button class="btn" id="sv">저장</button>
+ <div class="card sub">ReactionX 연결이 자주 끊기면: 블루투스와 위치(GPS)를 같이 켜고, 라이트를 모두 블루투스 모드로 두고, 휴대폰 설정에서 ReactionX 배터리 사용을 "제한 없음"으로 바꾼 뒤, 라이트를 먼저 켜고 앱을 열어 보세요.</div></div>`;
+ bindBack(train);
+ bind('#sv',()=>{const v=i=>+document.getElementById(i).value||0;if(!v('av')){toast('평균을 넣어 주세요');return}
+  D.rx.push({date:today(),mode:document.getElementById('m').value,avg:v('av'),fast:v('fa'),count:v('ct')});save();toast('저장했어요');go(train)});
+}
+
+/* 훈련 시작 전 */
+function intro(id){
+ const d=drill(id),c=todayCheck();
+ if(c&&c.pain>=3&&d.run){toast('오늘은 통증 때문에 쉬는 훈련이에요');go(train);return}
+ app.innerHTML=`<div class="col">${head(d.name)}<div class="sub">${AREAS[d.area]} · ${d.min}분</div>
+ <div class="card" style="font-size:15px">${d.desc}</div>
+ ${d.type==='periph'?`<div class="sub">현재 단계 ${D.lvl.fix||1}. 태블릿이나 TV에 띄우면 시야가 넓어져 더 효과적이에요.</div>`:''}
+ ${d.type==='cue'||d.type==='metro'?'<div class="sub">휴대폰 소리를 크게 하고 2~3m 떨어진 곳에 세워 두세요.</div>':''}
+ <button class="btn" id="st">시작</button></div>`;
+ bindBack(home);
+ bind('#st',()=>{unlock();go({cue:runCue,periph:runPeriph,dist:runDist,metro:runMetro,tap:runTap}[d.type],d)});
+}
+function ctrl(){return `<div class="row"><button class="btn ghost small" id="pz">일시 정지</button><button class="btn ghost small" id="snd">소리 ${D.sound?'켬':'끔'}</button><button class="btn ghost small" id="qt">그만</button></div>`}
+function bindCtrl(onQuit){
+ bind('#pz',el=>{paused=!paused;el.textContent=paused?'계속':'일시 정지'});
+ bind('#snd',el=>{D.sound=!D.sound;save();el.textContent='소리 '+(D.sound?'켬':'끔')});
+ bind('#qt',()=>onQuit());
+}
+function record(d,score,detail){D.sessions.push({date:today(),drill:d.id,area:d.area,score:Math.round(clamp(score,0,100)),detail:detail||''});save()}
+function finish(d,score,detail,extra){
+ record(d,score,detail);stopAll();say('끝! 수고했어요');
+ app.innerHTML=`<div class="col">${head(d.name)}<div class="paper"><div class="sub">오늘 점수</div><div class="big">${Math.round(clamp(score,0,100))}</div><div>${esc(detail)}</div></div>${extra||''}
+ <button class="btn" id="hm">오늘 화면으로</button><button class="btn ghost" id="ag">한 번 더</button></div>`;
+ bindBack(home);bind('#hm',()=>go(home));bind('#ag',()=>go(intro,d.id));
+}
+function rateEnd(d,doneReps,total){
+ stopAll();
+ app.innerHTML=`<div class="col">${head(d.name)}<div class="paper"><b>${d.hits?'맞힌 개수를 넣어 주세요':'오늘 동작은 어땠어요?'}</b>
+ ${d.hits?`<input id="hit" type="number" inputmode="numeric" min="0" max="${doneReps}" placeholder="${doneReps}개 중" style="background:#fff;color:#10231b">`:`<div class="chips" id="rt">${['많이 아쉬움','아쉬움','보통','좋음','아주 좋음'].map((x,i)=>`<button data-v="${i+1}">${x}</button>`).join('')}</div>`}
+ <div class="sub">${doneReps} / ${total}회 했어요</div></div><button class="btn" id="ok">저장</button></div>`;
+ bindBack(home);let r=0;
+ bind('#rt button',el=>{r=+el.dataset.v;app.querySelectorAll('#rt button').forEach(b=>b.classList.toggle('on',b===el))});
+ bind('#ok',()=>{if(d.hits){const h=clamp(+document.getElementById('hit').value||0,0,doneReps);finish(d,doneReps?h/doneReps*100:0,`${doneReps}개 중 ${h}개 맞힘`)}
+  else{if(!r){toast('하나 골라 주세요');return}finish(d,r*20*Math.min(1,doneReps/total+.2),`${doneReps}/${total}회 · 스스로 평가 ${r}/5`)}});
+}
+
+/* 음성·화면 신호 훈련 */
+async function runCue(d){
+ const id=runId,total=d.reps*d.sets;let done=0,last=-1;
+ app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${d.name}</h1><div id="tm" style="font-size:18px;font-weight:700;color:#ffb48a"></div></div>
+ <div class="cue" id="cue"><div class="a" id="ca">·</div><div class="l" id="cl">준비</div></div><div class="sub" id="cs"></div>${ctrl()}</div>`;
+ bindCtrl(()=>rateEnd(d,done,total));
+ const ca=document.getElementById('ca'),cl=document.getElementById('cl'),cue=document.getElementById('cue'),cs=document.getElementById('cs'),tm=document.getElementById('tm');
+ const show=(a,l,col)=>{ca.textContent=a;cl.textContent=l;cue.style.background=col||'var(--deep)';cue.style.color=col?'#10231b':'var(--ink)'};
+ say('준비');await wait(2500,id);
+ for(let s=1;s<=d.sets;s++){
+  for(let r=1;r<=d.reps;r++){
+   cs.textContent=`세트 ${s} / ${d.sets} · ${r} / ${d.reps}`;show('·','기다려요');
+   await wait(rnd(d.gap[0],d.gap[1]),id);
+   if(d.pre){show('◎',d.pre,'#b9d3c6');say(d.pre);beep(700,80);await wait(1000,id)}
+   let k;if(d.alt)k=(last+1)%d.cues.length;else{do{k=Math.floor(Math.random()*d.cues.length)}while(d.cues.length>1&&k===last&&Math.random()<.6)}
+   last=k;const [l,a,col]=d.cues[k];show(a,l,col);say(l);beep(1000,90);done++;
+   await wait(1300,id);
+  }
+  if(s<d.sets&&d.rest){for(let t=d.rest;t>0;t--){show(t,'쉬는 시간');tm.textContent='';await wait(1000,id)}say('다음 세트')}
+ }
+ rateEnd(d,done,total);
+}
+
+/* 주변시: 시선 고정 숫자 찾기 */
+const pp=v=>v===0?'14px':v===1?'calc(100% - 78px)':'calc(50% - 32px)';
+async function runPeriph(d){
+ const id=runId,lv=D.lvl.fix||1,N=16,flash=Math.max(120,650-(lv-1)*70),pos=[[0,0],[1,0],[0,1],[1,1],[0,.5],[1,.5],[.5,0],[.5,1]].slice(0,lv<3?4:lv<5?6:8);
+ let ok=0,rts=[],cur=-1,t0=0,started=performance.now();
+ app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${d.name}</h1><div id="tm" style="font-size:20px;font-weight:700;color:#ffb48a">00:00</div></div>
+ <div class="sub">가운데 점만 보세요. 숫자가 뜨면 소리 내어 말하고 그 자리를 터치해요.</div>
+ <div class="field" id="fd"><div class="dot"></div>${pos.map((p,i)=>`<button class="slot" data-i="${i}" aria-label="자리 ${i+1}" style="left:${pp(p[0])};top:${pp(p[1])}"></button>`).join('')}</div>
+ <div class="tiles" style="text-align:center"><div class="card"><div class="sub">맞힘</div><b id="ok" style="font-size:20px">0 / ${N}</b></div><div class="card"><div class="sub">평균 반응</div><b id="av" style="font-size:20px">-</b></div><div class="card"><div class="sub">단계</div><b style="font-size:20px">${lv}</b></div></div>${ctrl()}</div>`;
+ const slots=[...app.querySelectorAll('.slot')],tm=document.getElementById('tm');
+ const clock=()=>{const s=Math.floor((performance.now()-started)/1000);tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');later(()=>{if(id===runId)clock()},500)};clock();
+ let n=0;const end=()=>{const acc=n?ok/n:0,art=rts.length?avg(rts)/1000:1.5,score=acc*60+clamp((1.2-art)/0.8,0,1)*40;
+  let nl=lv;if(n>=N&&acc>=.85)nl=Math.min(8,lv+1);else if(n>=N&&acc<.6)nl=Math.max(1,lv-1);D.lvl.fix=nl;
+  finish(d,score,`${n}번 중 ${ok}번 맞힘 · 평균 ${art.toFixed(2)}초 · 단계 ${lv}`,nl!==lv?`<div class="card">다음 단계: ${nl}</div>`:'')};
+ bindCtrl(end);
+ let answered=true;
+ slots.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(answered||cur<0)return;answered=true;const good=+b.dataset.i===cur;
+  if(good){ok++;rts.push(performance.now()-t0);beep(1000,60)}else beep(300,150);
+  document.getElementById('ok').textContent=ok+' / '+N;if(rts.length)document.getElementById('av').textContent=(avg(rts)/1000).toFixed(2)+'초'}));
+ say('가운데 점을 보세요');await wait(2500,id);
+ for(n=0;n<N;){
+  await wait(rnd(1000,2200),id);
+  cur=Math.floor(Math.random()*pos.length);const b=slots[cur];b.textContent=1+Math.floor(Math.random()*9);b.classList.add('show');answered=false;t0=performance.now();
+  await wait(flash,id);b.classList.remove('show');b.textContent='';
+  let w=0;while(!answered&&w<2500){await wait(100,id);w+=100}
+  if(!answered){answered=true;beep(300,150)}
+  n++;
+ }
+ end();
+}
+
+/* 협응: 색 맞춰 좌우 터치 */
+async function runTap(d){
+ const id=runId,N=20;let ok=0,rts=[],want=null,t0=0,answered=true,n=0;
+ app.innerHTML=`<div class="col"><h1 style="font-size:20px">${d.name}</h1><div class="sub">파랑은 왼쪽, 주황은 오른쪽</div>
+ <div class="field" id="fd" style="height:34vh;min-height:220px"><div id="ball" style="position:absolute;top:50%;width:80px;height:80px;margin-top:-40px;border-radius:40px;display:none"></div></div>
+ <div class="row"><button class="btn" id="L" style="background:#3d8bff;min-height:110px;font-size:20px">왼쪽</button><button class="btn" id="R" style="min-height:110px;font-size:20px">오른쪽</button></div>
+ <div class="sub" id="st">0 / ${N}</div>${ctrl()}</div>`;
+ const ball=document.getElementById('ball');
+ const end=()=>{const acc=n?ok/n:0,art=rts.length?avg(rts)/1000:1.2;finish(d,acc*60+clamp((1.0-art)/0.6,0,1)*40,`${n}번 중 ${ok}번 맞힘 · 평균 ${art.toFixed(2)}초`)};
+ bindCtrl(end);
+ const hit=side=>{if(answered)return;answered=true;ball.style.display='none';if(side===want){ok++;rts.push(performance.now()-t0);beep(1000,60)}else beep(300,150);document.getElementById('st').textContent=ok+' 맞힘 · '+(n+1)+' / '+N};
+ ['L','R'].forEach(k=>document.getElementById(k).addEventListener('pointerdown',e=>{e.preventDefault();hit(k)}));
+ await wait(1500,id);
+ for(n=0;n<N;n++){
+  await wait(rnd(800,1800),id);
+  want=Math.random()<.5?'L':'R';const onLeft=Math.random()<.5;
+  ball.style.background=want==='L'?'#3d8bff':'#ff7a3d';ball.style.left=onLeft?'14%':'calc(86% - 80px)';ball.style.display='block';answered=false;t0=performance.now();
+  let w=0;while(!answered&&w<2000){await wait(50,id);w+=50}
+  if(!answered){answered=true;ball.style.display='none';beep(300,150)}
+ }
+ end();
+}
+
+/* 거리 감각: 콘 거리 맞히기 */
+function runDist(d){
+ const N=6,errs=[];let last=0,target=0;
+ function q(){do{target=4+Math.floor(Math.random()*17)}while(target===last);last=target;say(target+'미터');
+  app.innerHTML=`<div class="col">${head(d.name)}<div class="sub">${errs.length+1} / ${N}</div>
+  <div class="cue" style="min-height:30vh"><div class="a" style="font-size:90px">${target}m</div><div class="l" style="font-size:18px">눈대중으로 콘을 놓은 뒤 재 보세요</div></div>
+  <div><label for="ac">실제로 잰 거리(m)</label><input id="ac" type="number" step="0.1" inputmode="decimal"></div><button class="btn" id="nx">확인</button></div>`;
+  bindBack(home);
+  bind('#nx',()=>{const a=+document.getElementById('ac').value;if(!a){toast('잰 거리를 넣어 주세요');return}
+   const e=Math.abs(a-target)/target*100;errs.push(e);toast(`오차 ${e.toFixed(0)}% (${a>target?'멀게':'가깝게'} 놓았어요)`);
+   if(errs.length>=N){const m=avg(errs);finish(d,100-m*2,`평균 오차 ${m.toFixed(0)}%`)}else q()});
+ }
+ q();
+}
+
+/* 협응: 리듬 스텝 */
+async function runMetro(d){
+ const id=runId,P=[[100,'양발 스텝'],[110,'왼발만'],[110,'오른발만'],[120,'좌우 교차'],[130,'양발 빠르게'],[140,'좌우 교차 빠르게']];let ph=0;
+ app.innerHTML=`<div class="col"><h1 style="font-size:20px">${d.name}</h1><div class="cue" id="cue"><div class="a" id="ca" style="font-size:80px">♩</div><div class="l" id="cl">준비</div><div class="sub" id="cb"></div></div><div class="sub" id="cs"></div>${ctrl()}</div>`;
+ bindCtrl(()=>rateEnd(d,ph,P.length));
+ const ca=document.getElementById('ca'),cl=document.getElementById('cl'),cb=document.getElementById('cb'),cs=document.getElementById('cs'),cue=document.getElementById('cue');
+ say('준비');await wait(2500,id);
+ for(ph=0;ph<P.length;ph++){
+  const [bpm,name]=P[ph];cl.textContent=name;cb.textContent=bpm+' 박자';cs.textContent=`${ph+1} / ${P.length}`;say(ph?'바꿔, '+name:name);await wait(1800,id);
+  const beat=60000/bpm,n=Math.round(30000/beat);
+  for(let i=0;i<n;i++){const acc=i%4===0;beep(acc?1200:800,acc?90:50);cue.style.background=acc?'var(--acc)':'var(--deep)';ca.style.color=acc?'#10231b':'var(--ink)';await wait(beat,id)}
+  cue.style.background='var(--deep)';ca.style.color='var(--ink)';
+  if(ph<P.length-1){for(let t=15;t>0;t--){cl.textContent='쉬는 시간 '+t;await wait(1000,id)}}
+ }
+ rateEnd(d,P.length,P.length);
+}
+
+/* 기록 */
+function hist(){
+ nav('hist');
+ const ch=D.checks,map=Object.fromEntries(ch.map(c=>[c.date,c]));
+ const last7=ch.filter(c=>c.date>daysAgo(7)&&c.rt),prev7=ch.filter(c=>c.date<=daysAgo(7)&&c.date>daysAgo(14)&&c.rt);
+ let title='최근 14일 기록';
+ if(last7.length&&prev7.length){const d=(median(prev7.map(c=>c.rt))-median(last7.map(c=>c.rt)))/1000;title=d>=.01?`2주 동안 반응 속도가 ${d.toFixed(2)}초 빨라졌어요`:d<=-.01?`최근 반응 속도가 ${(-d).toFixed(2)}초 느려졌어요. 잠과 피로를 같이 봐 주세요`:'2주 동안 반응 속도는 비슷해요'}
+ const days=[...Array(14)].map((_,i)=>daysAgo(13-i));
+ const areaRows=Object.entries(AREAS).map(([a,an])=>{const s7=D.sessions.filter(s=>s.area===a&&s.date>daysAgo(7)).map(s=>s.score),p7=D.sessions.filter(s=>s.area===a&&s.date<=daysAgo(7)&&s.date>daysAgo(14)).map(s=>s.score);
+  const v=s7.length?Math.round(avg(s7)):0,ch=s7.length&&p7.length?Math.round(avg(s7)-avg(p7)):null;
+  return `<div class="col" style="gap:4px"><div class="between" style="font-size:14px"><b>${an}</b><span style="color:#ffb48a">${s7.length?v+'점':'기록 없음'}${ch!==null?(ch>=0?' · +'+ch:' · '+ch):''}</span></div><div class="abar"><i style="width:${v}%"></i></div></div>`}).join('');
+ const pains=ch.filter(c=>c.date>daysAgo(14)&&c.pain>=3),p7=ch.filter(c=>c.date>daysAgo(7)).map(c=>c.pain);
+ const recent=D.sessions.slice(-10).reverse(),rx=D.rx.slice(-5).reverse();
+ app.innerHTML=`<div class="col"><h1>${title}</h1>
+ <div class="paper"><div class="sub">컨디션 점수 · 최근 14일</div>
+ <div class="bars">${days.map(k=>{const c=map[k];return `<i title="${k}" style="height:${c?clamp(c.score,5,100):8}%;background:${c?(c.pain>=3?'#e5484d':c.score<55?'#9bb8a8':'#ff7a3d'):'#cfd9d3'}"></i>`}).join('')}</div>
+ <div class="between sub" style="font-size:12px"><span>${short(days[0])}</span><span>회색은 쉰 날 · 빨강은 통증 있던 날</span><span>오늘</span></div></div>
+ <h2>영역별 점수 · 최근 7일</h2><div class="col" style="gap:10px">${areaRows}</div>
+ <div class="card col" style="gap:4px;font-size:14px"><b>회복 기록</b>${pains.length?pains.map(c=>`<div>${short(c.date)} 통증 ${c.pain} · 그날은 가벼운 훈련만</div>`).join(''):'<div class="sub">최근 14일 동안 통증 3 이상인 날은 없어요</div>'}${p7.length?`<div class="sub">최근 7일 통증 ${Math.min(...p7)}~${Math.max(...p7)}</div>`:''}</div>
+ <h2>최근 훈련</h2><div class="list">${recent.length?recent.map(s=>`<div><span>${short(s.date)} ${esc(drill(s.drill)?drill(s.drill).name:s.drill)}</span><span>${s.score}점</span></div>`).join(''):'<span class="sub">아직 훈련 기록이 없어요</span>'}</div>
+ ${rx.length?`<h2>ReactionX 기록</h2><div class="list">${rx.map(r=>`<div><span>${short(r.date)} ${esc(r.mode)}</span><span>평균 ${r.avg}초${r.fast?' · 최고 '+r.fast+'초':''}</span></div>`).join('')}</div>`:''}
+ <button class="btn ghost" id="wk">주간 요약 복사</button><div id="out"></div></div>`;
+ bind('#wk',()=>copyBox(summary()));
+}
+function summary(){
+ const ch=D.checks.filter(c=>c.date>daysAgo(7)),ss=D.sessions.filter(s=>s.date>daysAgo(7));
+ const lines=[`[축구 반응 훈련] ${short(daysAgo(6))}~${short(today())} 주간 요약`,`훈련한 날 ${new Set([...ch.map(c=>c.date),...ss.map(s=>s.date)]).size}일 · 훈련 ${ss.length}번`];
+ if(ch.length)lines.push(`컨디션 평균 ${Math.round(avg(ch.map(c=>c.score)))}점 · 반응 속도 ${(median(ch.map(c=>c.rt))/1000).toFixed(2)}초 · 통증 최대 ${Math.max(...ch.map(c=>c.pain))}`);
+ Object.entries(AREAS).forEach(([a,an])=>{const x=ss.filter(s=>s.area===a);if(x.length)lines.push(`${an} ${Math.round(avg(x.map(s=>s.score)))}점 (${x.length}번)`)});
+ return lines.join('\n');
+}
+function copyBox(text){
+ const out=app.querySelector('#out');out.innerHTML=`<textarea rows="6" readonly>${esc(text)}</textarea><div class="sub">복사가 안 되면 글자를 길게 눌러 복사하세요.</div>`;
+ const ta=out.querySelector('textarea');ta.select();
+ try{navigator.clipboard.writeText(text).then(()=>toast('복사했어요'),()=>{try{document.execCommand('copy');toast('복사했어요')}catch(e){}})}catch(e){try{document.execCommand('copy')}catch(e2){}}
+}
+
+/* 설정 */
+function settings(){
+ nav('set');
+ app.innerHTML=`<div class="col"><h1>설정</h1>
+ <div class="card col" style="gap:6px"><b>로그인 아이디</b><div>${esc(USER)}</div><div class="sub">기록은 이 휴대폰 브라우저에 아이디별로 저장돼요. 다른 기기에서는 백업을 붙여 넣어 옮겨요.</div></div>
+ <div class="card row between"><b>소리와 음성 신호</b><button class="btn small" id="snd" style="width:auto;padding:0 18px">${D.sound?'켬':'끔'}</button></div>
+ <div class="card col" style="gap:8px"><b>백업과 복원</b><button class="btn ghost small" id="bk" style="background:var(--chip)">백업 복사</button><textarea id="rs" rows="3" placeholder="백업 글을 여기에 붙여 넣으세요"></textarea><button class="btn ghost small" id="rb" style="background:var(--chip)">붙여 넣은 백업으로 복원</button><div id="out"></div></div>
+ <div class="card col" style="gap:6px"><b>ReactionX 연결 팁</b><div class="sub">블루투스와 위치(GPS)를 같이 켜기 · 라이트를 모두 블루투스 모드로 · ReactionX 배터리 사용 "제한 없음" · 라이트를 먼저 켜고 앱 열기 · 훈련 중엔 무선 이어폰·워치 연결 끊기</div></div>
+ <div class="card col" style="gap:6px"><b>모든 기록 지우기</b><button class="btn small" id="del" style="background:#e5484d;color:#fff">지우기</button></div>
+ <div class="sub" style="text-align:center">버전 ${VER}</div></div>`;
+ bind('#snd',el=>{D.sound=!D.sound;save();el.textContent=D.sound?'켬':'끔'});
+ bind('#bk',()=>copyBox(JSON.stringify(D)));
+ bind('#rb',()=>{try{const x=JSON.parse(document.getElementById('rs').value);if(!Array.isArray(x.checks))throw 0;D=Object.assign(blank(),x);save();toast('복원했어요');go(home)}catch(e){toast('백업 글이 올바르지 않아요')}});
+ let armed=false;bind('#del',el=>{if(!armed){armed=true;el.textContent='한 번 더 누르면 모두 지워져요';return}D=blank();save();toast('지웠어요');go(home)});
+}
+
+go(home);
+}
+</script>
+</body>
+</html>
