@@ -1,30 +1,34 @@
 <!DOCTYPE html>
 <!--
-  축구 반응 훈련 (Soccer Reaction Trainer)  app.html  v1.1.0
+  축구 반응 훈련 (Soccer Reaction Trainer)  app.html  v1.2.0
   ─────────────────────────────────────────────
   축구 선수용 휴대폰 훈련 화면. Streamlit(app.py)이 로그인한 뒤 이 파일을 띄움.
   모든 측정은 휴대폰 브라우저 안에서 해서, 서버를 오가는 지연이 기록에 섞이지 않음.
 
   현재 기능
-  - 오늘: 선수 레벨·경험치, 오늘의 미션 3개, 이번 주 챌린지, 컨디션 점수(최근 7일 평균과 비교),
-          통증 안내, 오늘 계획(날마다 바뀜, 4가지 훈련), 연속 일수
+  - 오늘: 선수 레벨·경험치, 성장 단계, 이번 달 평가 알림, 경기 일정 안내, 오늘의 미션 3개,
+          컨디션 점수(최근 7일 평균과 비교), 통증 안내, 오늘 계획(시즌·경기·약점에 맞춰 날마다 바뀜), 이번 주 챌린지
+  - 성장(새 탭): 성장 단계 4개(기초·발전·경쟁·엘리트 준비, 월간 평가 6가지 중 5가지 조건을 넘으면 다음 단계),
+          월간 평가(단순 반응·선택 반응·주변시·스캔 기억·상황 판단·빠른 발, 항상 같은 조건), 시즌(전·중·후), 포지션, 경기 일정
+  - 단계가 오르면: 상황 판단·포지션 판단 제한 시간 단축, 주변시·스캔·골키퍼 시작 단계 상승, 신호 간격 단축, 타깃 빨강 늘고 빨라짐
   - 컨디션 체크(매일 같은 3단계): 몸 상태 문답 → 화면 반응 테스트 10회(중간값) → 빠른 발 10초(+ReactionX 평균 선택 입력)
-  - 훈련 17가지
-      실전 판단: 상황 판단 퀴즈(경기 장면 보고 2.5초 안에 패스·드리블·슈팅, 콤보) /
-                 스캔 기억(0.4~1.1초 본 장면에서 빈 공간·우리 편 수, 단계 자동 조절) /
-                 골키퍼 읽기(기우는 반대 구석, 단계 자동 조절) / 1분 타깃 챌린지(초록 터치·빨강 참기·콤보)
-      주요 움직임: 첫 발 반응 / 숄더 체크 후 턴 / 감속과 멈춤 / 색+번호 콜 대시 / 수비 스텝 미러 / 가·가지마 대시(함정 신호)
-      주변시: 시선 고정 숫자 찾기(단계 자동 조절) / 공 받기 전 좌우 확인
-      거리 감각: 콘 거리 맞히기(오차 %) / 목표 콘 패스(맞힌 개수)
-      협응: 리듬 스텝 / 색 맞춰 좌우 터치 / 리프팅 박자 챌린지(성공 개수)
-  - 재미 요소: 경험치·레벨(유소년→주전 후보→주전→에이스→국가대표 꿈나무), 미션 보상, 주간 챌린지 보상,
-               배지 12개, 훈련별 개인 최고 기록 알림
-  - ReactionX 기록 넣기(모드·평균·가장 빠른·카운트)
-  - 기록: 14일 컨디션 막대, 영역별 점수와 변화, 회복(통증) 기록, 배지, 개인 최고 기록, 최근 훈련, 주간 요약 복사, 백업·복원
+  - 훈련 19가지
+      실전 판단: 상황 판단 퀴즈 / 포지션별 판단(공격수·측면·미드필더·수비수 장면 23개, 좌우 뒤집기) / 스캔 기억 /
+                 골키퍼 읽기 / 1분 타깃 챌린지 / 지친 상태에서 판단(3단계부터)
+      주요 움직임: 첫 발 반응 / 숄더 체크 후 턴 / 감속과 멈춤 / 색+번호 콜 대시 / 수비 스텝 미러 / 가·가지마 대시
+      주변시: 시선 고정 숫자 찾기 / 공 받기 전 좌우 확인
+      거리 감각: 콘 거리 맞히기 / 목표 콘 패스
+      협응: 리듬 스텝 / 색 맞춰 좌우 터치 / 리프팅 박자 챌린지
+  - 경기 날짜: 경기 날은 5분 시선 훈련만, 전날은 가벼운 화면 훈련, 다음 날은 회복 위주
+  - 재미 요소: 경험치·레벨, 미션 보상, 주간 챌린지 보상, 배지 17개, 훈련별 개인 최고 기록 알림
+  - 기록: 주간 리포트(잘한 점·약점·다음 주 집중·경기 메모, 복사), 경기 기록 넣기, 월간 평가 기록,
+          14일 컨디션 막대, 영역별 점수, 회복(통증) 기록, 배지, 개인 최고 기록, 최근 훈련, 백업·복원
   - 회복 배려: 통증 3 이상이면 그날은 뛰는 훈련을 잠그고 화면 훈련만 보여줌(진단하지 않음)
   - 기록은 이 기기 브라우저에 로그인 아이디별로 저장
 
   변경 이력
+  v1.2.0 (2026-12-19) 장기 성장 구성: 성장 단계 4개와 월간 평가, 단계별 난이도, 시즌·포지션·경기 일정 반영 계획,
+                      포지션별 판단 장면 23개, 지친 상태에서 판단, 주간 리포트·경기 기록, 성장 탭, 배지 5개 추가
   v1.1.0 (2026-12-19) 실전 판단 훈련 4가지(상황 판단 퀴즈·스캔 기억·골키퍼 읽기·1분 타깃 챌린지),
                       움직임·협응 훈련 4가지(색+번호 콜 대시·수비 스텝 미러·가·가지마 대시·리프팅 박자 챌린지) 추가.
                       경험치·레벨·오늘의 미션·주간 챌린지·배지·개인 최고 기록 추가. 오늘 계획을 4가지 훈련으로 늘림.
@@ -42,7 +46,7 @@
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans KR',sans-serif;-webkit-tap-highlight-color:transparent}
 #wrap{display:flex;flex-direction:column;height:100vh}
 #app{flex:1;overflow-y:auto;padding:20px 18px 24px}
-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--deep);border-top:1px solid #1f5a44}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--deep);border-top:1px solid #1f5a44}
 nav button{background:none;border:0;color:var(--sub);font:inherit;font-size:13px;padding:10px 0 12px;min-height:52px}
 nav button.on{color:var(--acc);font-weight:700}
 h1{margin:0;font-size:24px;font-weight:900;line-height:1.25}
@@ -108,14 +112,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 <body>
 <div id="wrap"><main id="app"></main>
 <nav id="nav">
-<button data-t="home">오늘</button><button data-t="train">훈련</button><button data-t="hist">기록</button><button data-t="set">설정</button>
+<button data-t="home">오늘</button><button data-t="train">훈련</button><button data-t="grow">성장</button><button data-t="hist">기록</button><button data-t="set">설정</button>
 </nav></div>
 <script>
 {
-const VER='1.1.0';
+const VER='1.2.0';
 const USER=__USER__;
 const KEY='srt.v1.'+USER;
-const blank=()=>({checks:[],sessions:[],rx:[],lvl:{},sound:true,xp:0,best:{},badges:[],mdone:{},wdone:{}});
+const blank=()=>({checks:[],sessions:[],rx:[],lvl:{},sound:true,xp:0,best:{},badges:[],mdone:{},wdone:{},stage:1,tests:[],games:[],matches:[],pos:'',season:'in',focus:''});
 let D=load();
 function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return blank()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
@@ -165,6 +169,8 @@ const DRILLS=[
 {id:'decide',area:'game',name:'상황 판단 퀴즈',min:4,type:'decide',run:false,desc:'위에서 본 경기 장면이 나와요. 공을 가진 "나"가 지금 할 가장 좋은 선택을 2.5초 안에 골라요. 연속으로 맞히면 콤보 점수가 붙어요.'},
 {id:'scanmem',area:'game',name:'스캔 기억',min:4,type:'scanmem',run:false,desc:'공 받기 전에 어깨 너머로 본 장면이라고 생각해요. 장면이 잠깐 보였다가 사라지면, 빈 공간이나 우리 편 수를 맞혀요.'},
 {id:'keeper',area:'game',name:'골키퍼 읽기',min:3,type:'keeper',run:false,desc:'골키퍼가 한쪽으로 기울어 있어요. 기운 반대쪽 구석을 빠르게 골라요. 단계가 오르면 기울기가 작아져요.'},
+{id:'posquiz',area:'game',name:'포지션별 판단',min:5,type:'posquiz',run:false,desc:'내 포지션에서 자주 나오는 경기 장면이 나와요. 가장 좋은 선택을 골라요. 단계가 오를수록 제한 시간이 짧아져요(6초→3초).'},
+{id:'fatigue',area:'game',name:'지친 상태에서 판단',min:4,type:'fatigue',run:true,minStage:3,desc:'20초 동안 제자리 빠른 발을 최대 속도로 한 다음, 숨이 찬 상태로 바로 상황 판단 퀴즈 8문제를 풀어요. 경기 후반 판단력을 기르는 훈련이에요.'},
 {id:'target',area:'game',name:'1분 타깃 챌린지',min:2,type:'target',run:false,desc:'1분 동안 초록 공은 바로 터치, 빨강 공은 참아요. 연속으로 맞히면 콤보로 점수가 커지고, 빨강을 누르면 3점이 깎여요.'}
 ];
 const drill=id=>DRILLS.find(d=>d.id===id);
@@ -172,12 +178,20 @@ const drill=id=>DRILLS.find(d=>d.id===id);
 function todayCheck(){return D.checks.find(c=>c.date===today())}
 function doneToday(id){return D.sessions.some(s=>s.date===today()&&s.drill===id)}
 function plan(){
- const n=dayNo(),c=todayCheck();
+ const n=dayNo(),c=todayCheck(),mi=matchInfo(),ss=D.season||'in';
  if(c&&c.pain>=3)return ['fix','decide','scanmem','cross'];
+ if(mi==='day')return ['fix'];
+ if(mi==='before')return D.pos?['posquiz','fix']:['decide','fix'];
+ if(mi==='after')return ['scanmem','cross'];
  const mv=['first','colornum','turn','mirror','stop','gonogo'][n%6],vi=['fix','scan','scanmem'][n%3];
  const third=n%2?['guess','pass'][Math.floor(n/2)%2]:['rhythm','cross','juggle'][Math.floor(n/2)%3];
- const game=['decide','keeper','target','decide'][n%4];
- return [mv,vi,third,vi==='scanmem'&&game==='decide'?'target':game];
+ let game=['decide','keeper','target','decide'][n%4];if(D.pos&&n%2===0)game='posquiz';if(vi==='scanmem'&&game==='decide')game='target';
+ let p=[mv,vi,third,game];
+ if(ss==='pre')p.push(['first','colornum','mirror','gonogo','turn','stop'][(n+3)%6]);
+ if(ss==='off')p=[vi,third,game];
+ if(stage()>=3&&ss!=='off'&&n%3===0)p.push('fatigue');
+ if(D.focus&&drill(D.focus)&&!p.includes(D.focus))p[Math.min(2,p.length-1)]=D.focus;
+ return [...new Set(p)].filter(id=>drill(id));
 }
 function tomorrowArea(){const n=dayNo()+1;return n%2?'거리 감각':'협응'}
 
@@ -194,10 +208,15 @@ const BADGES=[
  ['combo10','판단왕 콤보 10',()=>D.sessions.some(s=>s.drill==='decide'&&meta(s).combo>=10)],
  ['t50','타깃 50점',()=>D.sessions.some(s=>s.drill==='target'&&meta(s).points>=50)],
  ['held','참을성 있는 수비수',()=>D.sessions.some(s=>s.drill==='target'&&meta(s).held>=9)],
- ['hawk','매의 눈',()=>D.sessions.some(s=>s.drill==='scanmem'&&meta(s).acc>=.9)],
- ['gk','골키퍼 마스터',()=>D.sessions.some(s=>s.drill==='keeper'&&meta(s).acc>=1)],
- ['all','모든 훈련 해 보기',()=>DRILLS.every(x=>D.sessions.some(s=>s.drill===x.id))],
- ['n50','훈련 50번',()=>D.sessions.length>=50]
+ ['hawk','매의 눈',()=>D.sessions.some(s=>s.drill==='scanmem'&&meta(s).ok>=9)],
+ ['gk','골키퍼 마스터',()=>D.sessions.some(s=>s.drill==='keeper'&&meta(s).ok>=15)],
+ ['all','모든 훈련 해 보기',()=>DRILLS.filter(x=>!x.minStage).every(x=>D.sessions.some(s=>s.drill===x.id))],
+ ['n50','훈련 50번',()=>D.sessions.length>=50],
+ ['test','첫 월간 평가',()=>D.tests.length>=1],
+ ['st2','발전 단계',()=>stage()>=2],
+ ['st3','경쟁 단계',()=>stage()>=3],
+ ['st4','엘리트 준비 단계',()=>stage()>=4],
+ ['pos90','포지션 판단 만점',()=>D.sessions.some(s=>s.drill==='posquiz'&&meta(s).ok>=8)]
 ];
 function newBadges(){const got=[];BADGES.forEach(([k,n,f])=>{if(!D.badges.includes(k)&&f()){D.badges.push(k);got.push(n)}});return got}
 const badgeName=k=>(BADGES.find(b=>b[0]===k)||[0,k])[1];
@@ -205,6 +224,7 @@ function hashStr(t){let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return M
 function missions(){
  const c=todayCheck(),hurt=c&&c.pain>=3,h=hashStr(today()+USER);
  const pool=[
+  ...(D.pos?[{t:'포지션별 판단 6개 이상 맞히기',id:'posquiz',ok:s=>s.drill==='posquiz'&&meta(s).ok>=6}]:[]),
   {t:'상황 판단 퀴즈 콤보 5 넘기기',id:'decide',ok:s=>s.drill==='decide'&&meta(s).combo>=5},
   {t:'스캔 기억 정답률 70% 넘기기',id:'scanmem',ok:s=>s.drill==='scanmem'&&meta(s).acc>=.7},
   {t:'골키퍼 읽기 12개 이상 맞히기',id:'keeper',ok:s=>s.drill==='keeper'&&meta(s).ok>=12},
@@ -212,7 +232,7 @@ function missions(){
   {t:'시선 고정 숫자 찾기 80% 넘기기',id:'fix',ok:s=>s.drill==='fix'&&meta(s).acc>=.8}
  ];
  const run=['colornum','mirror','gonogo','first','turn'].map(id=>({t:drill(id).name+' 끝까지 하기',id,ok:s=>s.drill===id&&meta(s).full}));
- const m2=pool[h%pool.length],m3=hurt?pool[(h+2)%pool.length]:run[(h>>4)%run.length];
+ const m2=pool[h%pool.length],m3=(hurt||matchInfo())?pool[(h+2)%pool.length]:run[(h>>4)%run.length];
  return [{t:'컨디션 체크 하기',id:'check',done:!!c},...[m2,m3].map(m=>({t:m.t,id:m.id,done:D.sessions.some(s=>s.date===today()&&m.ok(s))}))];
 }
 function weekKey(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return dk(d)}
@@ -244,8 +264,8 @@ function streak(){const days=new Set([...D.checks.map(c=>c.date),...D.sessions.m
 /* 화면 */
 let tab='home';
 function nav(t){tab=t;document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
-function go(fn,...a){stopAll();app.scrollTop=0;fn(...a)}
-document.getElementById('nav').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;unlock();nav(t.dataset.t);go({home:home,train:train,hist:hist,set:settings}[t.dataset.t])});
+function go(fn,...a){if(fn===home||fn===train||fn===hist||fn===settings)TEST=null;stopAll();app.scrollTop=0;fn(...a)}
+document.getElementById('nav').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;unlock();nav(t.dataset.t);go({home:home,train:train,grow:grow,hist:hist,set:settings}[t.dataset.t])});
 function bind(sel,fn){app.querySelectorAll(sel).forEach(el=>el.addEventListener('click',e=>{unlock();fn(el,e)}))}
 
 function home(){
@@ -263,12 +283,15 @@ function home(){
  }else card=`<div class="paper"><div class="sub">오늘 컨디션</div><div style="font-size:20px;font-weight:900">아직 오늘 체크를 안 했어요</div><div class="sub">매일 같은 순서로 5분이면 끝나요. 날마다 비교하려면 비슷한 시간에 하는 게 좋아요.</div></div>`;
  const p=plan(),items=[{id:'check',name:'동적 워밍업 + 컨디션 체크',sub:'매일 같은 순서 · 5분',done:!!c}].concat(p.map(id=>{const d=drill(id);return {id,name:d.name,sub:AREAS[d.area]+' · '+d.min+'분',done:doneToday(id)}}));
  const total=5+p.reduce((s,id)=>s+drill(id).min,0),next=items.findIndex(i=>!i.done);
- const recentB=D.badges.slice(-3).map(badgeName);
+ const recentB=D.badges.slice(-3).map(badgeName),mi=matchInfo(),nm=nextMatch(),lt=lastTest();
+ const mcard=mi?`<div class="warn">${{day:'오늘은 경기 날이에요. 5분 시선 훈련으로 눈만 깨우고 힘은 경기에 아껴요.',before:'내일 경기가 있어요. 오늘은 가벼운 화면 훈련만 해요.',after:'어제 경기를 했어요. 오늘은 회복 위주로 가볍게 해요. 경기 기록도 남겨 보세요.'}[mi]}</div>`:nm&&daysTo(nm)<=7?`<div class="card" style="font-size:14px">다음 경기 ${prettyDate(nm)} · ${daysTo(nm)}일 뒤</div>`:'';
+ const tcard=!lt||lt.date.slice(0,7)!==today().slice(0,7)?`<button class="plan" id="tgo"><span class="num" style="background:#f4c430;color:#10231b">!</span><span style="flex:1"><b>이번 달 평가가 남았어요</b><span class="sub" style="font-size:12px">6가지 테스트 15분 · 결과로 다음 단계가 열려요</span></span></button>`:'';
  app.innerHTML=`<div class="col">
  <div class="between" style="align-items:flex-end"><div><div class="sub">${prettyDate(today())}</div><h1>오늘 훈련</h1></div><div style="text-align:right">${st?`<div class="sub" style="font-size:12px">연속</div><div style="font-size:20px;font-weight:900;color:#ffb48a">${st}일</div>`:''}</div></div>
- <div class="paper"><div class="row"><div class="lvl">${lv.l}</div><div style="flex:1"><div class="sub">선수 레벨 ${lv.l} · ${STAGE(lv.l)} 단계</div><div style="font-size:17px;font-weight:900">다음 레벨까지 ${lv.need-lv.cur} XP</div></div></div>
+ <div class="paper"><div class="row"><div class="lvl">${lv.l}</div><div style="flex:1"><div class="sub">선수 레벨 ${lv.l} · ${STAGE(lv.l)} 단계</div><div style="font-size:17px;font-weight:900">다음 레벨까지 ${lv.need-lv.cur} XP</div><div class="sub" style="font-size:12px">성장 ${stage()}단계 ${STAGES[stage()-1]} · ${SEASON[D.season||'in']}${D.pos?' · '+POS[D.pos].name:''}</div></div></div>
  <div class="abar"><i style="width:${Math.round(lv.cur/lv.need*100)}%"></i></div>
  ${recentB.length?`<div class="chips">${recentB.map(b=>`<span class="badge on" style="font-size:12px">${b}</span>`).join('')}</div>`:'<div class="sub" style="font-size:12px">훈련을 하면 경험치와 배지를 받아요</div>'}</div>
+ ${mcard}${tcard}
  <h2>오늘의 미션 · 3개 중 ${ms.filter(m=>m.done).length}개 완료</h2>
  <div class="col" style="gap:8px">${ms.map((m,i)=>`<button class="plan ${m.done?'done':''}" ${m.id?`data-id="${m.id}"`:''}><span class="num">${m.done?'✓':i+1}</span><span style="flex:1"><b>${esc(m.t)}</b><span class="sub" style="font-size:12px">${m.done?'완료':'완료하면 +50 XP'}</span></span></button>`).join('')}</div>
  ${card}
@@ -280,6 +303,7 @@ function home(){
  const open=id=>{if(id==='check')return go(check);const d=drill(id),cc=todayCheck();if(cc&&cc.pain>=3&&d.run){toast('오늘은 통증 때문에 쉬는 훈련이에요');return}go(intro,id)};
  bind('.plan[data-id]',el=>open(el.dataset.id));
  bind('#go',()=>open(items[next].id));
+ bind('#tgo',()=>{nav('grow');startTest()});
 }
 /* 컨디션 체크 */
 function check(){
@@ -342,7 +366,7 @@ function train(){
  const c=todayCheck(),hurt=c&&c.pain>=3;
  app.innerHTML=`<div class="col"><h1>훈련</h1>
  ${hurt?'<div class="warn">오늘은 통증이 '+c.pain+'이라 뛰는 훈련은 잠가 두었어요. 시각·손 훈련만 해요.</div>':''}
- ${Object.entries(AREAS).map(([a,an])=>`<h2>${an}</h2><div class="col" style="gap:8px">${DRILLS.filter(d=>d.area===a).map(d=>{const off=hurt&&d.run;return `<button class="plan ${doneToday(d.id)?'done':''}" data-id="${d.id}" ${off?'disabled style="opacity:.45"':''}><span class="num">${doneToday(d.id)?'✓':'▶'}</span><span style="flex:1"><b>${d.name}</b><span class="sub" style="font-size:12px">${d.min}분${off?' · 오늘은 쉬어요':''}</span></span></button>`}).join('')}</div>`).join('')}
+ ${Object.entries(AREAS).map(([a,an])=>`<h2>${an}</h2><div class="col" style="gap:8px">${DRILLS.filter(d=>d.area===a).map(d=>{const off=(hurt&&d.run)||(d.minStage&&stage()<d.minStage);return `<button class="plan ${doneToday(d.id)?'done':''}" data-id="${d.id}" ${off?'disabled style="opacity:.45"':''}><span class="num">${doneToday(d.id)?'✓':'▶'}</span><span style="flex:1"><b>${d.name}</b><span class="sub" style="font-size:12px">${d.min}분${d.minStage&&stage()<d.minStage?' · '+d.minStage+'단계부터 열려요':off?' · 오늘은 쉬어요':''}${d.id==='posquiz'&&D.pos?' · '+POS[D.pos].name:''}</span></span></button>`}).join('')}</div>`).join('')}
  <h2>ReactionX 기록 넣기</h2><button class="plan" id="rxb"><span class="num">+</span><span style="flex:1"><b>라이트로 한 훈련 결과 저장</b><span class="sub" style="font-size:12px">모드, 평균, 가장 빠른 기록, 카운트</span></span></button></div>`;
  bind('.plan[data-id]',el=>{if(!el.disabled)go(intro,el.dataset.id)});
  bind('#rxb',()=>go(rxForm));
@@ -365,14 +389,16 @@ function rxForm(){
 function intro(id){
  const d=drill(id),c=todayCheck();
  if(c&&c.pain>=3&&d.run){toast('오늘은 통증 때문에 쉬는 훈련이에요');go(train);return}
+ if(d.minStage&&stage()<d.minStage){toast(d.minStage+'단계부터 열려요');go(train);return}
  app.innerHTML=`<div class="col">${head(d.name)}<div class="sub">${AREAS[d.area]} · ${d.min}분</div>
  <div class="card" style="font-size:15px">${d.desc}</div>
  ${d.type==='periph'?`<div class="sub">현재 단계 ${D.lvl.fix||1}. 태블릿이나 TV에 띄우면 시야가 넓어져 더 효과적이에요.</div>`:''}
  ${d.type==='cue'||d.type==='metro'?'<div class="sub">휴대폰 소리를 크게 하고 2~3m 떨어진 곳에 세워 두세요.</div>':''}
  <button class="btn" id="st">시작</button></div>`;
  bindBack(home);
- bind('#st',()=>{unlock();go({cue:runCue,periph:runPeriph,dist:runDist,metro:runMetro,tap:runTap,decide:runDecide,scanmem:runScan,keeper:runKeeper,target:runTarget}[d.type],d)});
+ bind('#st',()=>{unlock();go(ENG[d.type],d)});
 }
+const ENG={cue:(d)=>runCue(d),periph:(d)=>runPeriph(d),dist:(d)=>runDist(d),metro:(d)=>runMetro(d),tap:(d)=>runTap(d),decide:(d,o)=>runDecide(d,o),scanmem:(d)=>runScan(d),keeper:(d)=>runKeeper(d),target:(d)=>runTarget(d),posquiz:(d)=>runPos(d),fatigue:(d)=>runFatigue(d),react:(d)=>runReact(d),feet:(d)=>runFeet(d)};
 function ctrl(){return `<div class="row"><button class="btn ghost small" id="pz">${paused?'계속':'일시 정지'}</button><button class="btn ghost small" id="snd">소리 ${D.sound?'켬':'끔'}</button><button class="btn ghost small" id="qt">그만</button></div>`}
 function bindCtrl(onQuit){
  bind('#pz',el=>{paused=!paused;el.textContent=paused?'계속':'일시 정지'});
@@ -381,6 +407,7 @@ function bindCtrl(onQuit){
 }
 function record(d,score,detail,meta){D.sessions.push({date:today(),drill:d.id,area:d.area,score:Math.round(clamp(score,0,100)),detail:detail||'',meta:meta||{}});save()}
 function finish(d,score,detail,extra,mt,raw){
+ if(TEST){TEST.res[d.id]={score:Math.round(clamp(score,0,100)),meta:mt||{}};stopAll();beep(1000,120);return testNext()}
  const sc=Math.round(clamp(score,0,100)),key=raw!=null?raw:sc,prevBest=D.best[d.id];
  record(d,sc,detail,mt);
  const pb=prevBest!=null&&key>prevBest;if(prevBest==null||key>prevBest)D.best[d.id]=key;
@@ -421,7 +448,7 @@ async function runCue(d){
  for(let s=1;s<=d.sets;s++){
   for(let r=1;r<=d.reps;r++){
    cs.textContent=`세트 ${s} / ${d.sets} · ${r} / ${d.reps}`;show('·','기다려요');
-   await wait(rnd(d.gap[0],d.gap[1]),id);
+   {const gm=[1,.9,.8,.7][stage()-1];await wait(rnd(d.gap[0]*gm,d.gap[1]*gm),id)}
    if(d.pre){show('◎',d.pre,'#b9d3c6');say(d.pre);beep(700,80);await wait(1000,id)}
    let k;if(d.alt)k=(last+1)%d.cues.length;else{do{k=Math.floor(Math.random()*d.cues.length)}while(d.cues.length>1&&k===last&&Math.random()<.6)}
    last=k;const [l,a,col,trap]=d.cues[k];if(trap)traps++;show(a,l,col);say(l);beep(trap?500:1000,90);done++;
@@ -435,7 +462,7 @@ async function runCue(d){
 /* 주변시: 시선 고정 숫자 찾기 */
 const pp=v=>v===0?'14px':v===1?'calc(100% - 78px)':'calc(50% - 32px)';
 async function runPeriph(d){
- const id=runId,lv=D.lvl.fix||1,N=16,flash=Math.max(120,650-(lv-1)*70),pos=[[0,0],[1,0],[0,1],[1,1],[0,.5],[1,.5],[.5,0],[.5,1]].slice(0,lv<3?4:lv<5?6:8);
+ const id=runId,lv=TEST?4:Math.max(D.lvl.fix||1,stage()*2-1),N=TEST?12:16,flash=Math.max(120,650-(lv-1)*70),pos=[[0,0],[1,0],[0,1],[1,1],[0,.5],[1,.5],[.5,0],[.5,1]].slice(0,lv<3?4:lv<5?6:8);
  let ok=0,rts=[],cur=-1,t0=0,started=performance.now();
  app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${d.name}</h1><div id="tm" style="font-size:20px;font-weight:700;color:#ffb48a">00:00</div></div>
  <div class="sub">가운데 점만 보세요. 숫자가 뜨면 소리 내어 말하고 그 자리를 터치해요.</div>
@@ -444,7 +471,7 @@ async function runPeriph(d){
  const slots=[...app.querySelectorAll('.slot')],tm=document.getElementById('tm');
  const clock=()=>{const s=Math.floor((performance.now()-started)/1000);tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');later(()=>{if(id===runId)clock()},500)};clock();
  let n=0;const end=()=>{const acc=n?ok/n:0,art=rts.length?avg(rts)/1000:1.5,score=acc*60+clamp((1.2-art)/0.8,0,1)*40;
-  let nl=lv;if(n>=N&&acc>=.85)nl=Math.min(8,lv+1);else if(n>=N&&acc<.6)nl=Math.max(1,lv-1);D.lvl.fix=nl;
+  let nl=lv;if(n>=N&&acc>=.85)nl=Math.min(8,lv+1);else if(n>=N&&acc<.6)nl=Math.max(1,lv-1);if(!TEST)D.lvl.fix=nl;
   finish(d,score,`${n}번 중 ${ok}번 맞힘 · 평균 ${art.toFixed(2)}초 · 단계 ${lv}`,nl!==lv?`<div class="card">다음 단계: ${nl}</div>`:'',{acc})};
  bindCtrl(end);
  let answered=true;
@@ -465,13 +492,13 @@ async function runPeriph(d){
 
 /* 협응: 색 맞춰 좌우 터치 */
 async function runTap(d){
- const id=runId,N=20;let ok=0,rts=[],want=null,t0=0,answered=true,n=0;
+ const id=runId,N=TEST?12:20;let ok=0,rts=[],want=null,t0=0,answered=true,n=0;
  app.innerHTML=`<div class="col"><h1 style="font-size:20px">${d.name}</h1><div class="sub">파랑은 왼쪽, 주황은 오른쪽</div>
  <div class="field" id="fd" style="height:34vh;min-height:220px"><div id="ball" style="position:absolute;top:50%;width:80px;height:80px;margin-top:-40px;border-radius:40px;display:none"></div></div>
  <div class="row"><button class="btn" id="L" style="background:#3d8bff;min-height:110px;font-size:20px">왼쪽</button><button class="btn" id="R" style="min-height:110px;font-size:20px">오른쪽</button></div>
  <div class="sub" id="st">0 / ${N}</div>${ctrl()}</div>`;
  const ball=document.getElementById('ball');
- const end=()=>{const acc=n?ok/n:0,art=rts.length?avg(rts)/1000:1.2;finish(d,acc*60+clamp((1.0-art)/0.6,0,1)*40,`${n}번 중 ${ok}번 맞힘 · 평균 ${art.toFixed(2)}초`,'',{acc})};
+ const end=()=>{const acc=n?ok/n:0,art=rts.length?avg(rts)/1000:1.2;finish(d,acc*60+clamp((1.0-art)/0.6,0,1)*40,`${n}번 중 ${ok}번 맞힘 · 평균 ${art.toFixed(2)}초`,'',{acc,rt:art})};
  bindCtrl(end);
  const hit=side=>{if(answered)return;answered=true;ball.style.display='none';if(side===want){ok++;rts.push(performance.now()-t0);beep(1000,60)}else beep(300,150);document.getElementById('st').textContent=ok+' 맞힘 · '+(n+1)+' / '+N};
  ['L','R'].forEach(k=>document.getElementById(k).addEventListener('pointerdown',e=>{e.preventDefault();hit(k)}));
@@ -559,17 +586,17 @@ const LEGEND='<div class="sub" style="font-size:12px;text-align:center">주황 =
 async function waitAnswer(get,limit,id,step){let w=0;while(get()==null&&w<limit){await wait(step||50,id);w+=step||50}return get()}
 
 /* 실전 판단: 상황 판단 퀴즈 */
-async function runDecide(d){
- const id=runId,N=15,LIMIT=2500,why={shoot:'슈팅 각이 열려 있고 앞을 막는 수비가 없어요. 망설이지 말고 슈팅!',pass:'앞이 막혀 있고 비어 있는 동료가 있어요. 빈 동료에게 패스!',dribble:'앞에 빈 공간이 넓고 동료들은 수비가 붙어 있어요. 공간으로 치고 나가요!'};
+async function runDecide(d,o){
+ o=o||{};const id=runId,N=o.N||(TEST?10:15),LIMIT=TEST?2500:[2500,2200,1900,1600][stage()-1],why={shoot:'슈팅 각이 열려 있고 앞을 막는 수비가 없어요. 망설이지 말고 슈팅!',pass:'앞이 막혀 있고 비어 있는 동료가 있어요. 빈 동료에게 패스!',dribble:'앞에 빈 공간이 넓고 동료들은 수비가 붙어 있어요. 공간으로 치고 나가요!'};
  const NAME={pass:'패스',dribble:'드리블',shoot:'슈팅'};
  const types=[];for(let i=0;i<5;i++)types.push('shoot','pass','dribble');types.sort(()=>Math.random()-.5);
  let ok=0,combo=0,maxC=0,pts=0,times=[],n=0;
- const end=()=>{const acc=n?ok/n:0,at=times.length?avg(times)/1000:2.5;finish(d,acc*70+clamp((2.5-at)/1.5,0,1)*30,`${n}문제 중 ${ok}개 정답 · 평균 ${at.toFixed(2)}초 · 최대 콤보 ${maxC} · ${pts}점`,'',{acc,combo:maxC,ok,points:pts})};
+ const end=()=>{const acc=n?ok/n:0,at=times.length?avg(times)/1000:2.5;finish(d,acc*70+clamp((LIMIT/1000-at)/1.5,0,1)*30,`${n}문제 중 ${ok}개 정답 · 평균 ${at.toFixed(2)}초 · 최대 콤보 ${maxC} · ${pts}점`,'',{acc,combo:maxC,ok,points:pts,rt:at})};
  for(n=0;n<N;n++){
   let type=types[n],s=makeScene(type),ans=null;if(!s){type='shoot';s=makeScene('shoot')}
   app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${d.name}</h1><div style="font-weight:700;color:#ffb48a">콤보 ${combo} · ${pts}점</div></div>
   <div class="sub">공을 가진 내가 지금 할 가장 좋은 선택은? ${n+1} / ${N}</div><div class="tbar"><i id="tb"></i></div>${pitchSvg(s)}${LEGEND}
-  <div class="tiles" style="gap:8px">${['pass','dribble','shoot'].map(k=>`<button class="choice" data-k="${k}">${NAME[k]}</button>`).join('')}</div><div id="fb" class="card" style="font-size:14px;min-height:48px">2.5초 안에 골라요</div>${ctrl()}</div>`;
+  <div class="tiles" style="gap:8px">${['pass','dribble','shoot'].map(k=>`<button class="choice" data-k="${k}">${NAME[k]}</button>`).join('')}</div><div id="fb" class="card" style="font-size:14px;min-height:48px">${LIMIT/1000}초 안에 골라요</div>${ctrl()}</div>`;
   bindCtrl(end);
   const tb=document.getElementById('tb');requestAnimationFrame(()=>{tb.style.transition=`width ${LIMIT}ms linear`;tb.style.width='0%'});
   const t0=performance.now();
@@ -586,10 +613,10 @@ async function runDecide(d){
 
 /* 실전 판단: 스캔 기억 */
 async function runScan(d){
- const id=runId,N=10,lv=D.lvl.scan||1,show=Math.max(400,1100-(lv-1)*120);
+ const id=runId,N=TEST?8:10,lv=TEST?3:Math.max(D.lvl.scan||1,stage()*2-1),show=Math.max(400,1100-(lv-1)*120);
  const Z=['왼쪽 앞','가운데 앞','오른쪽 앞','왼쪽 뒤','가운데 뒤','오른쪽 뒤'],CX=[65,175,285],CY=[105,245];
  let ok=0,n=0;
- const end=()=>{const acc=n?ok/n:0;let nl=lv;if(n>=N&&acc>=.8)nl=Math.min(8,lv+1);else if(n>=N&&acc<.5)nl=Math.max(1,lv-1);D.lvl.scan=nl;
+ const end=()=>{const acc=n?ok/n:0;let nl=lv;if(n>=N&&acc>=.8)nl=Math.min(8,lv+1);else if(n>=N&&acc<.5)nl=Math.max(1,lv-1);if(!TEST)D.lvl.scan=nl;
   finish(d,acc*100,`${n}문제 중 ${ok}개 정답 · 보는 시간 ${(show/1000).toFixed(1)}초 · 단계 ${lv}`,nl!==lv?`<div class="card">다음 단계: ${nl}</div>`:'',{acc,ok})};
  for(n=0;n<N;n++){
   const empty=Math.floor(Math.random()*6),zones=[0,1,2,3,4,5].filter(z=>z!==empty),mates=1+Math.floor(Math.random()*4),team=zones.map((z,i)=>i<mates);team.sort(()=>Math.random()-.5);
@@ -615,7 +642,7 @@ async function runScan(d){
 
 /* 실전 판단: 골키퍼 읽기 */
 async function runKeeper(d){
- const id=runId,N=15,LIMIT=1600,lv=D.lvl.keeper||1,amp=Math.max(6,30-(lv-1)*4);
+ const id=runId,N=15,LIMIT=1600,lv=Math.max(D.lvl.keeper||1,stage()*2-1),amp=Math.max(6,30-(lv-1)*4);
  let ok=0,n=0,times=[];
  const end=()=>{const acc=n?ok/n:0,at=times.length?avg(times)/1000:1.6;let nl=lv;if(n>=N&&acc>=.85)nl=Math.min(7,lv+1);else if(n>=N&&acc<.6)nl=Math.max(1,lv-1);D.lvl.keeper=nl;
   finish(d,acc*70+clamp((1.4-at)/0.9,0,1)*30,`${n}번 중 ${ok}번 맞힘 · 평균 ${at.toFixed(2)}초 · 단계 ${lv}`,nl!==lv?`<div class="card">다음 단계: ${nl}</div>`:'',{acc,ok})};
@@ -653,18 +680,219 @@ async function runTarget(d){
  const end=async()=>{runId++;await new Promise(r=>setTimeout(r,50));finish(d,pts/60*100,`${pts}점 · 맞힘 ${hit} · 놓침 ${miss} · 빨강 참음 ${held} / ${held+red} · 최대 콤보 ${maxC}`,'',{points:pts,held,combo:maxC},pts)};
  bindCtrl(end);
  function spawn(){
-  const isRed=Math.random()<.2,b=document.createElement('button'),W=fd.clientWidth||320,H=fd.clientHeight||360;
+  const isRed=Math.random()<.2+.05*(stage()-1),b=document.createElement('button'),W=fd.clientWidth||320,H=fd.clientHeight||360;
   b.className='tgt';b.setAttribute('aria-label',isRed?'빨강, 참기':'초록, 터치');b.style.background=isRed?'#e5484d':'#2fbf71';b.style.left=Math.round(rnd(4,Math.max(5,W-78)))+'px';b.style.top=Math.round(rnd(4,Math.max(5,H-78)))+'px';
   let gone=false;
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(gone)return;gone=true;b.remove();
    if(isRed){red++;combo=0;pts=Math.max(0,pts-3);beep(250,180)}else{hit++;combo++;maxC=Math.max(maxC,combo);pts+=combo>=10?3:combo>=5?2:1;beep(900+Math.min(combo,10)*40,50)}upd()});
   fd.appendChild(b);
-  later(()=>{if(gone)return;gone=true;b.remove();if(isRed)held++;else{miss++;combo=0}upd()},isRed?1300:1100);
+  later(()=>{if(gone)return;gone=true;b.remove();if(isRed)held++;else{miss++;combo=0}upd()},(isRed?1300:1100)-100*(stage()-1));
  }
  say('시작');await wait(1200,id);
  while(el<LEN){const g=rnd(450,800);await wait(g,id);el+=g;document.getElementById('tm').textContent=Math.max(0,Math.ceil((LEN-el)/1000));if(el<LEN)spawn()}
  await wait(1400,id);
  end();
+}
+
+/* 포지션별 판단 장면 (x 0~350, y 0~380, 위쪽이 상대 골대. own=true 이면 아래쪽이 우리 골대) */
+const POS={
+ att:{name:'공격수',scenes:[
+  {t:'침투 타이밍',q:'동료가 앞을 보고 공을 잡았어요. 지금 나는?',me:[230,125],m:[[175,250]],o:[[130,125],[190,128],[270,125],[175,210]],k:[175,24],b:[188,262],r:[[230,125,240,50]],c:['지금 수비 뒷공간으로 침투','내려와서 발밑으로 받기','그 자리에 서 있기','측면으로 벌리기'],a:0,why:'동료가 앞을 보고 있고 수비 라인 뒤가 비어 있어요. 라인과 나란할 때 출발해야 오프사이드에도 안 걸려요.'},
+  {t:'받아 주기',q:'공 가진 동료가 압박을 받고 있어요. 지금 나는?',me:[175,120],m:[[175,265]],o:[[140,110],[210,110],[175,240],[200,285]],k:[175,24],b:[175,278],c:['지금 수비 뒷공간으로 침투','내려와서 짧게 받아 주기','그 자리에 서 있기','측면으로 벌리기'],a:1,why:'동료가 압박을 받아 앞을 못 보고 있어요. 뒤로 뛰면 공이 안 와요. 내려와서 짧게 받아 주면 동료가 살아요.'},
+  {t:'골키퍼와 1대1',q:'골키퍼가 멀리 나왔어요. 어떻게 마무리할까요?',me:[175,160],o:[[90,230],[265,240]],k:[175,105],c:['골키퍼 머리 위로 칩슛','강하게 낮은 슛','멈춰서 동료 기다리기','뒤로 패스'],a:0,why:'골키퍼가 골대에서 멀리 나와서 머리 위와 골대가 비어 있어요. 가볍게 띄우는 칩슛이 가장 확실해요.'},
+  {t:'좁은 각도',q:'골대 옆 좁은 각도에서 공을 잡았어요.',me:[255,48],m:[[170,100]],o:[[205,52],[180,62]],k:[205,24],c:['뒤로 컷백 패스','각 없는 곳에서 직접 슈팅','높은 크로스','코너킥 얻으러 가기'],a:0,why:'각이 좁고 골키퍼가 가까운 쪽을 막고 있어요. 뒤에서 들어오는 빈 동료에게 내주면 더 좋은 슈팅 기회예요.'},
+  {t:'등지고 받기',q:'수비를 등지고 공을 받았어요. 동료들이 올라오고 있어요.',me:[175,140],m:[[130,200],[230,205],[175,290]],o:[[175,116],[110,150]],k:[175,24],r:[[130,215,130,175],[230,220,230,180]],c:['몸으로 버티고 올라오는 동료에게','바로 돌아서기','뒤로 길게 차기','넘어지며 파울 얻기'],a:0,why:'수비가 등 뒤에 바짝 붙어 있어요. 무리하게 돌기보다 버티면서 달려오는 동료에게 연결해야 공격이 이어져요.'},
+  {t:'크로스 받을 자리',q:'오른쪽에서 크로스가 올라오려고 해요.',me:[190,100],m:[[318,70]],o:[[168,86],[212,64],[140,70]],k:[175,24],b:[310,80],r:[[190,100,212,40]],c:['가까운 골대 쪽으로 앞질러 들어가기','그 자리에 서 있기','박스 밖으로 빠지기','먼 쪽 골대로 돌아가기'],a:0,why:'크로스가 오른쪽에서 와요. 수비보다 먼저 가까운 골대 쪽으로 뛰어들면 공을 먼저 맞힐 수 있어요.'}
+ ]},
+ wing:{name:'측면',scenes:[
+  {t:'1대1 돌파',q:'측면에서 수비 한 명과 마주 섰어요.',me:[300,180],o:[[288,135],[225,140],[200,105]],k:[175,24],c:['바깥으로 치고 달리기','안쪽으로 접기','뒤로 패스','바로 크로스'],a:0,why:'막는 수비가 한 명이고 바깥쪽 뒤를 도와줄 선수가 없어요. 안쪽은 막혀 있으니 바깥 공간으로 치고 달려요.'},
+  {t:'끝까지 들어갔을 때',q:'골라인 근처까지 들어갔어요.',me:[292,45],m:[[175,112]],o:[[205,42],[166,40],[140,56]],k:[192,22],r:[[175,140,175,112]],c:['뒤로 낮게 컷백','높은 크로스','직접 슈팅','코너킥 얻기'],a:0,why:'수비와 골키퍼가 모두 골대 쪽으로 물러났어요. 뒤에서 뛰어 들어오는 동료 앞으로 낮게 내주면 슈팅하기 좋아요.'},
+  {t:'수비 두 명',q:'수비 두 명이 나에게 붙었어요.',me:[285,195],m:[[322,262]],o:[[290,152],[252,168],[180,110]],k:[175,24],r:[[322,262,330,120]],c:['바깥으로 돌아 뛰는 동료에게 패스','둘 사이로 돌파','뒤로 돌리기','안쪽으로 접기'],a:0,why:'수비 두 명이 나에게 붙었어요. 바깥으로 돌아 뛰는 동료가 완전히 비어 있으니 그쪽으로 주면 돼요.'},
+  {t:'얼리 크로스',q:'우리 공격수가 골대 쪽으로 뛰고 있어요.',me:[300,165],m:[[175,135]],o:[[148,112],[205,116],[300,215]],k:[175,24],r:[[175,135,175,62],[148,112,150,70],[205,116,205,72]],c:['수비와 골키퍼 사이로 빠르게 크로스','끝까지 치고 들어가기','안쪽으로 접기','뒤로 패스'],a:0,why:'수비가 골대를 보며 뒤로 뛰고 있어요. 수비와 골키퍼 사이로 빠르게 올리면 막기 아주 어려워요.'},
+  {t:'안으로 접기',q:'수비가 바깥 길을 막고 서 있어요.',me:[285,125],o:[[315,98],[150,62],[205,66]],k:[175,24],c:['안쪽으로 접고 슈팅','바깥으로 돌파','크로스','뒤로 패스'],a:0,why:'수비가 바깥쪽 길을 막고 있고 안쪽은 비어 있어요. 안으로 접어 들어가면 슈팅 각이 열려요.'}
+ ]},
+ mid:{name:'미드필더',scenes:[
+  {t:'압박 피하기',q:'공이 오기 전, 첫 터치를 어디로?',me:[175,155],m:[[285,95],[175,295],[60,235]],o:[[148,125],[90,90],[215,210]],k:[175,24],b:[175,235],r:[[175,285,175,175]],c:['오른쪽으로 돌아서 앞으로','왼쪽으로 돌아서기','원터치로 뒤에 내주기','멈춰서 공 지키기'],a:0,why:'압박이 왼쪽 뒤에서 오고 오른쪽 앞이 비어 있어요. 첫 터치로 오른쪽으로 돌아서면 앞의 동료에게 바로 연결돼요.'},
+  {t:'등 뒤 밀착 압박',q:'공이 오기 전, 첫 터치를 어디로?',me:[175,160],m:[[175,295],[235,250]],o:[[175,132],[135,168],[215,165]],k:[175,24],b:[175,235],r:[[175,285,175,180]],c:['오른쪽으로 돌아서 앞으로','왼쪽으로 돌아서기','원터치로 받으러 온 동료에게','멈춰서 공 지키기'],a:2,why:'등 뒤와 양옆이 다 막혀 있어요. 돌아서면 뺏겨요. 원터치로 받으러 온 동료에게 내주고 다시 움직여요.'},
+  {t:'방향 전환',q:'공을 잡았어요. 어디로 줄까요?',me:[120,205],m:[[60,120],[305,150],[150,295]],o:[[78,140],[130,152],[60,240],[172,182]],k:[175,24],c:['가까운 왼쪽 동료에게 짧게','오른쪽 끝 동료에게 길게','가운데로 드리블 돌파','뒤로 돌리기'],a:1,why:'왼쪽에 상대가 몰려 있고 오른쪽 끝 동료가 완전히 비어 있어요. 길게 바꿔 주면 한 번에 공격이 살아나요.'},
+  {t:'스루패스',q:'공격수가 수비 사이로 뛰어들어요.',me:[175,235],m:[[200,150]],o:[[120,120],[175,122],[235,120],[150,195]],k:[175,24],r:[[200,150,235,60]],c:['수비 뒷공간으로 찔러 주기','공격수 발밑으로 패스','중거리 슈팅','옆으로 안전하게 패스'],a:0,why:'공격수가 수비 사이로 뛰어들고 있고 뒤에 공간이 넓어요. 지금 뒷공간으로 넣어 주면 골키퍼와 1대1이에요.'},
+  {t:'공을 뺏긴 직후',q:'바로 앞에서 공을 뺏겼어요. 가장 가까운 건 나예요.',me:[200,210],m:[[100,300],[260,305]],o:[[175,182],[90,140],[280,130]],k:[175,24],b:[175,198],c:['바로 붙어서 속도 늦추기','뒤로 뛰어 자리 잡기','태클하러 달려들기','멈춰서 지켜보기'],a:0,why:'공을 뺏긴 직후 가장 가까운 선수는 바로 붙어서 앞으로 못 나가게 늦춰야 해요. 무리하게 달려들면 제쳐지기 쉬워요.'},
+  {t:'박스 앞',q:'박스 바로 앞에서 공을 잡았어요.',me:[175,128],m:[[110,60]],o:[[140,72],[210,70],[130,42],[175,52]],k:[175,24],c:['중거리 슈팅','옆 동료에게 패스','박스 안으로 드리블','뒤로 돌리기'],a:0,why:'수비가 모두 박스 안으로 물러나서 앞에 막는 선수가 없어요. 동료는 막혀 있으니 과감하게 차요.'}
+ ]},
+ def:{name:'수비수',scenes:[
+  {t:'뒷공간 커버',q:'상대 공격수가 우리 오른쪽 수비 뒤로 뛰어요.',own:true,me:[175,255],m:[[280,225],[90,250]],o:[[175,150],[262,205]],k:[175,356],b:[175,162],r:[[262,205,282,320]],c:['오른쪽 뒷공간으로 커버 뛰기','공 가진 선수에게 압박','라인 올리기','그 자리 지키기'],a:0,why:'상대 공격수가 우리 오른쪽 수비 뒤로 뛰고 있어요. 가장 가까운 수비가 뒷공간을 먼저 막아야 해요.'},
+  {t:'라인 올리기',q:'상대가 공을 뒤로 돌렸어요.',own:true,me:[175,305],m:[[110,300],[240,300]],o:[[175,195],[150,262],[212,258]],k:[175,356],b:[175,150],r:[[175,195,175,150]],c:['다 같이 라인 올리기','그대로 있기','더 내려가기','공 쪽으로 혼자 뛰기'],a:0,why:'상대가 공을 뒤로 돌렸어요. 이때 다 같이 라인을 올리면 상대 공격수가 오프사이드에 걸리고 공간이 줄어요.'},
+  {t:'등진 상대',q:'상대가 우리 골대를 등지고 공을 받아요.',own:true,me:[175,255],m:[[105,280],[245,280]],o:[[175,225],[175,120]],k:[175,356],b:[175,180],r:[[175,130,175,212]],c:['바로 붙어서 돌아서지 못하게','거리 두고 기다리기','공 쪽으로 달려들어 태클','뒤로 물러나기'],a:0,why:'상대가 우리 골대를 등지고 있어요. 바로 붙으면 돌아서지 못하고 뒤로 돌릴 수밖에 없어요.'},
+  {t:'1대1 수비',q:'상대가 빠르게 나에게 달려와요. 도와줄 동료는 멀어요.',own:true,me:[220,255],m:[[90,290]],o:[[230,175]],k:[175,356],b:[230,190],r:[[230,175,228,230]],c:['바로 태클','물러나며 바깥으로 몰기','공에 뛰어들기','동료만 부르기'],a:1,why:'빠르게 달려오는 선수에게 바로 태클하면 제쳐지기 쉬워요. 물러나며 속도를 늦추고 바깥으로 몰면 동료가 도와줄 시간이 생겨요.'},
+  {t:'우리 골대 앞',q:'크로스가 우리 골대 앞으로 날아와요. 등 뒤에 상대가 있어요.',own:true,me:[190,318],o:[[200,343],[140,300],[320,215]],k:[175,356],b:[205,300],r:[[320,215,210,300]],c:['멀리 걷어내기','가슴으로 받아 드리블','골키퍼에게 헤딩으로 넘기기','옆으로 짧게 패스'],a:0,why:'우리 골대 앞이고 등 뒤에 상대가 붙어 있어요. 위험한 곳에서는 멀리 걷어내는 게 가장 안전해요.'},
+  {t:'빌드업',q:'공을 잡았어요. 상대가 내 쪽으로 압박해 와요.',own:true,me:[120,318],m:[[240,318],[175,245]],o:[[132,280],[88,292],[175,225]],k:[175,356],c:['반대쪽 수비에게 패스','가까운 미드필더에게 패스','앞으로 길게 차기','드리블로 돌파'],a:0,why:'내 쪽으로 상대가 두 명 압박하고 미드필더도 막혀 있어요. 반대쪽 수비가 비어 있으니 그쪽으로 돌리면 압박을 벗어나요.'}
+ ]}
+};
+const swapLR=t=>t.replace(/왼쪽|오른쪽/g,w=>w==='왼쪽'?'오른쪽':'왼쪽');
+function mir(sc){const f=p=>[350-p[0],p[1]];return Object.assign({},sc,{me:f(sc.me),m:(sc.m||[]).map(f),o:(sc.o||[]).map(f),k:sc.k&&f(sc.k),b:sc.b&&f(sc.b),r:(sc.r||[]).map(([a,b,c,d])=>[350-a,b,350-c,d]),c:sc.c.map(swapLR),q:swapLR(sc.q),why:swapLR(sc.why)})}
+function posSvg(sc){
+ const L='fill="none" stroke="#9fd3b4" stroke-width="2"',P=(p,f,r)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${r||13}" fill="${f}"/>`,b=sc.b||[sc.me[0]+13,sc.me[1]+13];
+ const top=`<rect x="85" y="10" width="180" height="80" ${L}/><rect x="135" y="10" width="80" height="30" ${L}/><rect x="150" y="2" width="50" height="8" fill="#f4f7f2"/>`;
+ const bot=`<rect x="85" y="290" width="180" height="80" ${L}/><rect x="135" y="340" width="80" height="30" ${L}/><rect x="150" y="370" width="50" height="8" fill="#f4f7f2"/>`;
+ return `<svg viewBox="0 0 350 380" role="img" aria-label="${esc(sc.t)} 장면" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:18px;background:#1d6b47">
+ <rect x="10" y="10" width="330" height="360" ${L}/>${sc.own?bot:top}
+ ${(sc.r||[]).map(([x1,y1,x2,y2])=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#ffd9c2" stroke-width="2.5" stroke-dasharray="6 5"/><circle cx="${x2}" cy="${y2}" r="4" fill="#ffd9c2"/>`).join('')}
+ ${sc.k?P(sc.k,'#f4c430',11):''}${(sc.o||[]).map(p=>P(p,'#f4f7f2')).join('')}${(sc.m||[]).map(p=>P(p,'#ff7a3d')).join('')}
+ <circle cx="${sc.me[0]}" cy="${sc.me[1]}" r="15" fill="#ff7a3d" stroke="#10231b" stroke-width="3"/><text x="${sc.me[0]-7}" y="${sc.me[1]+5}" font-size="13" font-weight="900" fill="#10231b">나</text>
+ <circle cx="${b[0]}" cy="${b[1]}" r="5" fill="#fff" stroke="#10231b"/></svg>`;
+}
+function pickPos(next){
+ app.innerHTML=`<div class="col">${head('포지션 고르기')}<div class="sub">내 포지션에서 자주 나오는 장면으로 훈련해요. 나중에 성장 탭에서 바꿀 수 있어요.</div>
+ <div class="col" style="gap:8px">${Object.entries(POS).map(([k,v])=>`<button class="btn ghost" data-k="${k}">${v.name}</button>`).join('')}</div></div>`;
+ bindBack(train);bind('[data-k]',el=>{D.pos=el.dataset.k;save();next()});
+}
+async function runPos(d){
+ if(!D.pos)return pickPos(()=>go(runPos,d));
+ const id=runId,s=stage(),LIMIT=TEST?6000:[6000,5000,4000,3000][s-1],pool=POS[D.pos].scenes,N=8,deck=[];
+ while(deck.length<N){[...pool].sort(()=>Math.random()-.5).forEach(x=>{if(deck.length<N)deck.push(Math.random()<.5?mir(x):x)})}
+ let ok=0,n=0,times=[];
+ const end=()=>{const acc=n?ok/n:0,lim=LIMIT/1000,at=times.length?avg(times)/1000:lim;finish(d,acc*70+clamp((lim-at)/(lim*.6),0,1)*30,`${POS[D.pos].name} · ${n}문제 중 ${ok}개 정답 · 평균 ${at.toFixed(1)}초`,'',{acc,ok,pos:D.pos,rt:at})};
+ for(n=0;n<N;n++){
+  const sc=deck[n],order=sc.c.map((t,i)=>({t,i})).sort(()=>Math.random()-.5);let ans=null;
+  app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${POS[D.pos].name} 판단</h1><div style="font-weight:700;color:#ffb48a">${ok} / ${n} · ${s}단계</div></div>
+  <div style="font-size:15px;font-weight:700">${esc(sc.t)} · ${esc(sc.q)}</div><div class="tbar"><i id="tb"></i></div>${posSvg(sc)}${LEGEND}
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${order.map(o=>`<button class="choice" data-k="${o.i}" style="font-size:15px;min-height:58px;padding:6px">${esc(o.t)}</button>`).join('')}</div>
+  <div id="fb" class="card" style="font-size:14px;min-height:48px">${LIMIT/1000}초 안에 골라요 · ${n+1} / ${N}</div>${ctrl()}</div>`;
+  bindCtrl(end);
+  const tb=document.getElementById('tb');requestAnimationFrame(()=>{tb.style.transition=`width ${LIMIT}ms linear`;tb.style.width='0%'});
+  const t0=performance.now();
+  app.querySelectorAll('.choice').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(ans==null)ans=+b.dataset.k}));
+  await waitAnswer(()=>ans,LIMIT,id);
+  const t=performance.now()-t0,good=ans===sc.a,fb=document.getElementById('fb');
+  app.querySelectorAll('.choice').forEach(b=>{if(+b.dataset.k===sc.a)b.classList.add('good');else if(+b.dataset.k===ans)b.classList.add('bad')});
+  if(good){ok++;times.push(t);beep(1000,80);fb.textContent=`정답! ${(t/1000).toFixed(1)}초 · ${sc.why}`}else{beep(300,180);fb.textContent=(ans==null?'시간 초과! ':'아쉬워요. ')+sc.why}
+  await wait(good?2600:3600,id);
+ }
+ end();
+}
+
+/* 지친 상태에서 판단 (3단계부터) */
+async function runFatigue(d){
+ const id=runId;
+ app.innerHTML=`<div class="col"><h1 style="font-size:20px">${d.name}</h1><div class="cue"><div class="a" id="ca" style="font-size:90px">20</div><div class="l" id="cl">제자리 빠른 발 최대 속도!</div></div><div class="sub">끝나면 바로 상황 판단 퀴즈 8문제가 나와요.</div>${ctrl()}</div>`;
+ bindCtrl(()=>go(home));
+ const ca=document.getElementById('ca');say('준비');await wait(2000,id);beep(1100,300);say('시작');
+ for(let t=20;t>0;t--){ca.textContent=t;await wait(1000,id)}
+ beep(440,400);say('바로 판단');await wait(600,id);
+ go(runDecide,d,{N:8});
+}
+
+/* 단순 반응·빠른 발 (월간 평가용) */
+const TD={react:{id:'t_react',name:'단순 반응',type:'react',area:'vision'},feet:{id:'t_feet',name:'빠른 발 10초',type:'feet',area:'move'}};
+function runReact(d){
+ const id=runId,times=[];let state='idle',t0=0;
+ app.innerHTML=`<div class="col"><h1 style="font-size:20px">${d.name}</h1><div class="pad" id="pad" style="background:var(--card)"><div class="sub" id="cnt" style="color:inherit">0 / 10회</div><div class="t" id="msg">눌러서 시작</div><div style="font-size:13px">색이 바뀌면 바로 터치해요. 먼저 누르면 다시 해요.</div></div></div>`;
+ const pad=document.getElementById('pad'),msg=document.getElementById('msg');
+ function arm(){state='wait';pad.style.background='var(--card)';pad.style.color='var(--ink)';msg.textContent='기다려요…';later(()=>{if(id!==runId||state!=='wait')return;state='go';pad.style.background='var(--acc)';pad.style.color='var(--dark)';msg.textContent='터치!';t0=performance.now()},rnd(1500,4000))}
+ pad.addEventListener('pointerdown',e=>{e.preventDefault();unlock();
+  if(state==='idle'){arm();return}
+  if(state==='wait'){timers.forEach(clearTimeout);timers=[];state='early';pad.style.background='#5a2a17';msg.textContent='너무 빨라요! 다시';later(arm,1200);return}
+  if(state==='go'){times.push(performance.now()-t0);state='done';beep(990,60);document.getElementById('cnt').textContent=times.length+' / 10회';msg.textContent=(times[times.length-1]/1000).toFixed(2)+'초';
+   if(times.length>=10)later(()=>finish(d,0,'','',{rt:Math.round(median(times))}),800);else later(arm,900)}});
+}
+function runFeet(d){
+ const id=runId;let running=false;
+ app.innerHTML=`<div class="col"><h1 style="font-size:20px">${d.name}</h1><div class="sub">휴대폰을 바닥에 두고 시작을 누르세요. "그만" 소리에 멈춘 뒤 한쪽 발이 땅에 닿은 횟수를 넣어요.</div>
+ <div class="pad" id="ft" style="min-height:180px;background:var(--deep)"><div class="t" id="fm">시작</div></div>
+ <div><label for="feet">한쪽 발 횟수</label><input id="feet" type="number" inputmode="numeric" min="0" max="200"></div><button class="btn" id="sv">저장</button></div>`;
+ bind('#ft',async()=>{if(running)return;running=true;const fm=document.getElementById('fm');
+  for(const n of ['3','2','1']){fm.textContent=n;beep(660,100);await wait(1000,id)}
+  fm.textContent='시작!';beep(1100,300);say('시작');for(let s=10;s>0;s--){fm.textContent=s;await wait(1000,id)}
+  fm.textContent='그만!';beep(440,500);say('그만');running=false});
+ bind('#sv',()=>{const v=+document.getElementById('feet').value||0;if(!v){toast('횟수를 넣어 주세요');return}finish(d,0,'','',{feet:v})});
+}
+
+/* 성장 단계와 월간 평가 */
+const STAGES=['기초','발전','경쟁','엘리트 준비'];
+const stage=()=>clamp(D.stage||1,1,4);
+const NEXT={1:{react:330,choice:.8,periph:.7,scan:.6,decide:.7,feet:35},2:{react:300,choice:.85,periph:.8,scan:.7,decide:.8,feet:40},3:{react:280,choice:.9,periph:.85,scan:.8,decide:.85,feet:45}};
+const FOCUS={react:'first',choice:'cross',periph:'fix',scan:'scanmem',decide:'decide',feet:'mirror'};
+const lastTest=()=>D.tests[D.tests.length-1];
+function conds(t,s){
+ const n=NEXT[s];if(!n)return [];t=t||{};
+ return [['react',`단순 반응 ${(n.react/1000).toFixed(2)}초 이하`,t.react>0&&t.react<=n.react],['choice',`선택 반응 정답 ${n.choice*100}% 이상`,t.choice>=n.choice],['periph',`주변시 정답 ${n.periph*100}% 이상`,t.periph>=n.periph],
+  ['scan',`스캔 기억 정답 ${n.scan*100}% 이상`,t.scan>=n.scan],['decide',`상황 판단 정답 ${n.decide*100}% 이상`,t.decide>=n.decide],['feet',`빠른 발 10초 ${n.feet}회 이상`,t.feet>=n.feet]];
+}
+let TEST=null;
+const TSEQ=()=>[TD.react,drill('cross'),drill('fix'),drill('scanmem'),drill('decide'),TD.feet];
+const TDESC={t_react:'화면 색이 바뀌면 바로 터치, 10번 재서 가운데 값을 써요.',cross:'파랑은 왼쪽, 주황은 오른쪽. 12번.',fix:'가운데 점만 보고 가장자리 숫자 자리 맞히기. 평가 때는 항상 4단계로 재요.',scanmem:'잠깐 본 장면 기억하기. 평가 때는 항상 3단계로 재요.',decide:'상황 판단 10문제. 평가 때는 항상 2.5초로 재요.',t_feet:'제자리 빠른 발 10초, 한쪽 발 횟수.'};
+function startTest(){TEST={i:-1,res:{}};testNext()}
+function testNext(){
+ TEST.i++;const seq=TSEQ();if(TEST.i>=seq.length)return testDone();const d=seq[TEST.i];
+ app.innerHTML=`<div class="col">${head('월간 평가')}<div class="steps" style="grid-template-columns:repeat(6,minmax(0,1fr))">${seq.map((x,i)=>`<i class="${i<=TEST.i?'on':''}"></i>`).join('')}</div>
+ <div class="sub">${TEST.i+1} / 6 · 매달 같은 조건으로 재야 비교할 수 있어요</div><h2>${d.name}</h2><div class="card" style="font-size:15px">${TDESC[d.id]}</div><button class="btn" id="st">시작</button></div>`;
+ bindBack(grow);bind('#st',()=>{unlock();go(ENG[d.type],d)});
+}
+function testDone(){
+ const r=TEST.res,g=(k,f)=>((r[k]||{}).meta||{})[f]||0;TEST=null;
+ const t={date:today(),react:g('t_react','rt'),choice:g('cross','acc'),choiceRt:g('cross','rt'),periph:g('fix','acc'),scan:g('scanmem','acc'),decide:g('decide','acc'),decideRt:g('decide','rt'),feet:g('t_feet','feet')};
+ const prev=D.tests.filter(x=>x.date!==t.date).slice(-1)[0];D.tests=D.tests.filter(x=>x.date!==t.date);D.tests.push(t);
+ const s=stage(),cs=conds(t,s),passed=cs.filter(c=>c[2]).length;let up=0;
+ if(s<4&&passed>=5){D.stage=s+1;up=s+1}
+ const miss=cs.filter(c=>!c[2]),weakKey=miss.length?miss[0][0]:'decide';D.focus=FOCUS[weakKey];
+ const rr=reward(100);save();say(up?'다음 단계가 열렸어요!':'평가 끝! 수고했어요');
+ const ch=(a,b,lower,fmt)=>prev&&b?(lower?(b-a>0?fmt(b-a)+' 빨라짐':a-b>0?fmt(a-b)+' 느려짐':'그대로'):(a-b>0?fmt(a-b)+' 늘음':b-a>0?fmt(b-a)+' 줄음':'그대로')):'첫 기록';
+ const pc=x=>Math.round(x*100)+'%',sec=x=>(x/1000).toFixed(2)+'초';
+ const rows=[['단순 반응',sec(t.react),ch(t.react,prev&&prev.react,1,x=>(x/1000).toFixed(2)+'초'),clamp((450-t.react)/200,0,1)],['선택 반응',pc(t.choice)+' · '+t.choiceRt.toFixed(2)+'초',ch(t.choice,prev&&prev.choice,0,pc),t.choice],['주변시',pc(t.periph),ch(t.periph,prev&&prev.periph,0,pc),t.periph],['스캔 기억',pc(t.scan),ch(t.scan,prev&&prev.scan,0,pc),t.scan],['상황 판단',pc(t.decide)+' · '+t.decideRt.toFixed(2)+'초',ch(t.decide,prev&&prev.decide,0,pc),t.decide],['빠른 발 10초',t.feet+'회',ch(t.feet,prev&&prev.feet,0,x=>x+'회'),clamp(t.feet/55,0,1)]];
+ app.innerHTML=`<div class="col">${head('월간 평가 결과')}<h1>${up?`${up}단계 ${STAGES[up-1]}가 열렸어요!`:prev?'지난 평가와 비교했어요':'첫 평가 기록이에요'}</h1>
+ <div class="paper">${rows.map(([n,v,c,w])=>`<div class="col" style="gap:3px"><div class="between" style="font-size:14px"><b>${n}</b><span>${v} · ${c}</span></div><div class="abar"><i style="width:${Math.round(w*100)}%"></i></div></div>`).join('')}</div>
+ ${up||s>=4?'':`<div class="card col" style="gap:4px;font-size:14px"><b>${s+1}단계 조건 · ${passed} / 6 (5개 넘으면 열려요)</b>${cs.map(c=>`<div>${c[2]?'✓':'○'} ${c[1]}</div>`).join('')}</div>`}
+ <div class="card col" style="gap:4px"><b>다음 달 계획</b><div style="font-size:14px">가장 보완할 영역은 ${drill(D.focus).name}이에요. 오늘 계획에 자주 넣을게요.</div></div>
+ <div class="card"><b style="color:#ffb48a">+${rr.xp} XP</b>${rr.badges.length?' · 새 배지: '+esc(rr.badges.join(', ')):''}</div>
+ <button class="btn" id="hm">오늘 화면으로</button></div>`;
+ bindBack(grow);bind('#hm',()=>go(home));
+}
+
+/* 시즌·경기 */
+const SEASON={pre:'시즌 전',in:'시즌 중',off:'시즌 후'};
+const SEASON_DESC={pre:'반응·움직임 많이, 하루 30분 안팎',in:'짧고 날카롭게, 하루 20분 안팎',off:'회복과 약점 보완 위주'};
+const dayAfter=n=>daysAgo(-n);
+function matchInfo(){const ms=D.matches||[];if(ms.includes(today()))return 'day';if(ms.includes(dayAfter(1)))return 'before';if(ms.includes(daysAgo(1)))return 'after';return null}
+function nextMatch(){return (D.matches||[]).filter(m=>m>=today()).sort()[0]}
+function daysTo(s){const [y,m,d]=s.split('-').map(Number),a=new Date(y,m-1,d),b=new Date();b.setHours(0,0,0,0);return Math.round((a-b)/864e5)}
+
+/* 성장 계획 화면 */
+function grow(){
+ nav('grow');TEST=null;
+ const s=stage(),t=lastTest(),cs=conds(t,s),passed=cs.filter(c=>c[2]).length,mt=t&&t.date.slice(0,7)===today().slice(0,7),ms=(D.matches||[]).filter(m=>m>=today()).sort();
+ app.innerHTML=`<div class="col"><h1>성장 로드맵 · 지금은 ${s}단계 ${STAGES[s-1]}</h1>
+ <div class="sub">나이가 아니라 월간 평가 결과로 다음 단계가 열려요. 단계가 오르면 제한 시간이 줄고, 신호가 섞이고, 장면이 어려워져요.</div>
+ <div class="col" style="gap:8px">${STAGES.map((n,i)=>{const k=i+1,cur=k===s,done=k<s;return `<div class="${cur?'paper':'card'}" style="${done?'opacity:.7':''}"><div class="row"><span class="num" style="${cur?'background:var(--acc);color:var(--dark)':done?'background:#9bd6b5;color:var(--dark)':''}">${done?'✓':k}</span><div style="flex:1"><b>${k}단계 ${n}${cur?' · 진행 중':''}</b><div class="sub" style="font-size:12px">${['반응 속도, 주변시, 기본 판단','스캔하면서 판단, 두 신호 섞기, 포지션 장면','포지션 고난도 장면, 지친 상태에서 판단','가장 짧은 제한 시간, 약점 집중 계획'][i]}</div>
+ ${cur&&s<4?`<div class="abar" style="margin-top:6px"><i style="width:${Math.round(passed/6*100)}%"></i></div><div class="sub" style="font-size:12px;margin-top:4px">${t?`다음 단계 조건 6개 중 ${passed}개 달성`:'월간 평가를 하면 조건이 채워져요'}</div>`:''}</div></div></div>`}).join('')}</div>
+ ${s<4&&t?`<div class="card col" style="gap:4px;font-size:14px"><b>${s+1}단계 조건 (5개 넘으면 열려요)</b>${cs.map(c=>`<div>${c[2]?'✓':'○'} ${c[1]}</div>`).join('')}<div class="sub" style="font-size:12px">조건 숫자는 앱이 정한 목표예요. 공식 기준이 아니에요.</div></div>`:''}
+ <div class="card col" style="gap:6px"><b>월간 평가</b><div style="font-size:14px">${mt?`이번 달 평가를 ${short(t.date)}에 했어요. 다시 하면 이번 달 기록이 바뀌어요.`:'이번 달 평가가 남았어요. 6가지 테스트, 15분쯤 걸려요.'}</div><button class="btn small" id="tst">${mt?'다시 평가하기':'평가 시작'}</button></div>
+ <h2>시즌</h2><div class="chips" id="ssn">${Object.entries(SEASON).map(([k,v])=>`<button data-v="${k}" class="${(D.season||'in')===k?'on':''}">${v}</button>`).join('')}</div><div class="sub">${SEASON_DESC[D.season||'in']}</div>
+ <h2>포지션</h2><div class="chips" id="pos">${Object.entries(POS).map(([k,v])=>`<button data-v="${k}" class="${D.pos===k?'on':''}">${v.name}</button>`).join('')}</div>
+ <h2>경기 일정</h2><div class="row"><input id="md" type="date" aria-label="경기 날짜"><button class="btn small" id="ma" style="width:auto;padding:0 18px">추가</button></div>
+ <div class="list">${ms.length?ms.map(m=>`<div><span>${prettyDate(m)} · ${daysTo(m)?daysTo(m)+'일 뒤':'오늘'}</span><button class="btn ghost small" data-del="${m}" style="width:auto;padding:0 12px;min-height:36px">삭제</button></div>`).join(''):'<span class="sub">경기 날짜를 넣으면 전날은 가볍게, 다음 날은 회복 위주로 계획이 바뀌어요.</span>'}</div></div>`;
+ bind('#tst',()=>startTest());
+ bind('#ssn button',el=>{D.season=el.dataset.v;save();go(grow)});
+ bind('#pos button',el=>{D.pos=el.dataset.v;save();go(grow)});
+ bind('#ma',()=>{const v=document.getElementById('md').value;if(!v){toast('날짜를 골라 주세요');return}D.matches=[...new Set([...(D.matches||[]),v])].filter(m=>m>=daysAgo(1)).sort();save();go(grow)});
+ bind('[data-del]',el=>{D.matches=(D.matches||[]).filter(m=>m!==el.dataset.del);save();go(grow)});
+}
+
+/* 경기 기록 */
+function gameForm(){
+ let r=0;
+ app.innerHTML=`<div class="col">${head('경기 기록')}<div><label for="gd">날짜</label><input id="gd" type="date" value="${today()}"></div>
+ <div><label for="gm">뛴 시간(분)</label><input id="gm" type="number" inputmode="numeric" min="0" max="120"></div>
+ <div class="card col" style="gap:8px"><b>스스로 평가</b><div class="chips" id="gr">${[1,2,3,4,5].map(i=>`<button data-v="${i}">${i}</button>`).join('')}</div></div>
+ <div><label for="gn">메모 (잘된 점, 아쉬운 점)</label><textarea id="gn" rows="3" placeholder="예: 전반엔 뒤를 잘 봤는데 후반엔 지쳐서 못 봄"></textarea></div><button class="btn" id="sv">저장</button></div>`;
+ bindBack(hist);
+ bind('#gr button',el=>{r=+el.dataset.v;app.querySelectorAll('#gr button').forEach(b=>b.classList.toggle('on',b===el))});
+ bind('#sv',()=>{const v=id=>document.getElementById(id).value;D.games=D.games||[];D.games.push({date:v('gd')||today(),min:+v('gm')||0,rate:r,note:v('gn').slice(0,300)});save();toast('저장했어요');go(hist)});
+}
+function weekData(){
+ const from=daysAgo(6),pf=daysAgo(13),ch=D.checks.filter(c=>c.date>=from),ss=D.sessions.filter(s=>s.date>=from),ps=D.sessions.filter(s=>s.date>=pf&&s.date<from);
+ const area=Object.keys(AREAS).map(a=>{const x=ss.filter(s=>s.area===a).map(s=>s.score),y=ps.filter(s=>s.area===a).map(s=>s.score);return {a,n:x.length,v:x.length?avg(x):0,d:x.length&&y.length?avg(x)-avg(y):null}});
+ const done=area.filter(x=>x.n),best=done.filter(x=>x.d!=null&&x.d>0).sort((p,q)=>q.d-p.d)[0],weak=[...done].sort((p,q)=>p.v-q.v)[0];
+ return {from,days:new Set([...ch.map(c=>c.date),...ss.map(s=>s.date)]).size,n:ss.length,cond:ch.length?Math.round(avg(ch.map(c=>c.score))):null,pain:ch.length?Math.max(...ch.map(c=>c.pain)):null,best,weak,games:(D.games||[]).filter(g=>g.date>=from)};
 }
 
 /* 기록 */
@@ -680,7 +908,16 @@ function hist(){
   return `<div class="col" style="gap:4px"><div class="between" style="font-size:14px"><b>${an}</b><span style="color:#ffb48a">${s7.length?v+'점':'기록 없음'}${ch!==null?(ch>=0?' · +'+ch:' · '+ch):''}</span></div><div class="abar"><i style="width:${v}%"></i></div></div>`}).join('');
  const pains=ch.filter(c=>c.date>daysAgo(14)&&c.pain>=3),p7=ch.filter(c=>c.date>daysAgo(7)).map(c=>c.pain);
  const recent=D.sessions.slice(-10).reverse(),rx=D.rx.slice(-5).reverse();
+ const w=weekData(),wk=w.weak?DRILLS.filter(x=>x.area===w.weak.a&&!x.minStage).slice(0,2).map(x=>x.name).join(', '):'';
  app.innerHTML=`<div class="col"><h1>${title}</h1>
+ <h2>주간 리포트 · ${short(w.from)}~${short(today())}</h2>
+ <div class="tiles" style="text-align:center"><div class="tile"><span class="sub">훈련한 날</span><b style="font-size:22px">${w.days}일</b></div><div class="tile"><span class="sub">평균 컨디션</span><b style="font-size:22px">${w.cond==null?'-':w.cond}</b></div><div class="tile"><span class="sub">최대 통증</span><b style="font-size:22px">${w.pain==null?'-':w.pain}</b></div></div>
+ <div class="card col" style="gap:4px;font-size:14px"><b>잘한 점</b><div>${w.best?AREAS[w.best.a]+' 점수가 지난주보다 '+Math.round(w.best.d)+'점 올랐어요':'지난주와 비교할 기록이 아직 부족해요'}</div>
+ <b>이번 주 약점</b><div>${w.weak?AREAS[w.weak.a]+' 평균 '+Math.round(w.weak.v)+'점':'기록이 없어요'}</div>
+ <b>다음 주 집중</b><div>${wk||'골고루 해 보기'}</div>
+ ${w.games.length?'<b>경기 메모</b>'+w.games.map(g=>`<div>${short(g.date)} · ${g.min}분 · 스스로 ${g.rate||'-'}/5 · ${esc(g.note)}</div>`).join(''):''}</div>
+ <div class="row"><button class="btn ghost small" id="wk" style="background:var(--chip)">리포트 복사</button><button class="btn ghost small" id="gf" style="background:var(--chip)">경기 기록 넣기</button></div><div id="out"></div>
+ ${D.tests.length?`<h2>월간 평가</h2><div class="list">${D.tests.slice(-6).reverse().map(t=>`<div><span>${short(t.date)}</span><span>반응 ${(t.react/1000).toFixed(2)}초 · 판단 ${Math.round(t.decide*100)}% · 스캔 ${Math.round(t.scan*100)}%</span></div>`).join('')}</div>`:''}
  <div class="paper"><div class="sub">컨디션 점수 · 최근 14일</div>
  <div class="bars">${days.map(k=>{const c=map[k];return `<i title="${k}" style="height:${c?clamp(c.score,5,100):8}%;background:${c?(c.pain>=3?'#e5484d':c.score<55?'#9bb8a8':'#ff7a3d'):'#cfd9d3'}"></i>`}).join('')}</div>
  <div class="between sub" style="font-size:12px"><span>${short(days[0])}</span><span>회색은 쉰 날 · 빨강은 통증 있던 날</span><span>오늘</span></div></div>
@@ -690,14 +927,16 @@ function hist(){
  ${rx.length?`<h2>ReactionX 기록</h2><div class="list">${rx.map(r=>`<div><span>${short(r.date)} ${esc(r.mode)}</span><span>평균 ${r.avg}초${r.fast?' · 최고 '+r.fast+'초':''}</span></div>`).join('')}</div>`:''}
  <h2>배지 ${D.badges.length} / ${BADGES.length}</h2><div class="chips">${BADGES.map(([k,n])=>`<span class="badge ${D.badges.includes(k)?'on':''}">${n}</span>`).join('')}</div>
  ${Object.keys(D.best).length?`<h2>개인 최고 기록</h2><div class="list">${DRILLS.filter(x=>D.best[x.id]!=null).map(x=>`<div><span>${x.name}</span><span>${D.best[x.id]}${x.id==='target'?'점(타깃)':'점'}</span></div>`).join('')}</div>`:''}
- <button class="btn ghost" id="wk">주간 요약 복사</button><div id="out"></div></div>`;
- bind('#wk',()=>copyBox(summary()));
+ </div>`;
+ bind('#wk',()=>copyBox(summary()));bind('#gf',()=>go(gameForm));
 }
 function summary(){
- const ch=D.checks.filter(c=>c.date>daysAgo(7)),ss=D.sessions.filter(s=>s.date>daysAgo(7));
- const lines=[`[축구 반응 훈련] ${short(daysAgo(6))}~${short(today())} 주간 요약`,`훈련한 날 ${new Set([...ch.map(c=>c.date),...ss.map(s=>s.date)]).size}일 · 훈련 ${ss.length}번`];
- if(ch.length)lines.push(`컨디션 평균 ${Math.round(avg(ch.map(c=>c.score)))}점 · 반응 속도 ${(median(ch.map(c=>c.rt))/1000).toFixed(2)}초 · 통증 최대 ${Math.max(...ch.map(c=>c.pain))}`);
- Object.entries(AREAS).forEach(([a,an])=>{const x=ss.filter(s=>s.area===a);if(x.length)lines.push(`${an} ${Math.round(avg(x.map(s=>s.score)))}점 (${x.length}번)`)});
+ const w=weekData(),lines=[`[축구 반응 훈련] ${short(w.from)}~${short(today())} 주간 리포트`,`성장 ${stage()}단계 ${STAGES[stage()-1]} · 훈련한 날 ${w.days}일 · 훈련 ${w.n}번`];
+ if(w.cond!=null)lines.push(`평균 컨디션 ${w.cond}점 · 최대 통증 ${w.pain}`);
+ Object.entries(AREAS).forEach(([a,an])=>{const x=D.sessions.filter(s=>s.date>=w.from&&s.area===a);if(x.length)lines.push(`${an} ${Math.round(avg(x.map(s=>s.score)))}점 (${x.length}번)`)});
+ if(w.best)lines.push(`잘한 점: ${AREAS[w.best.a]} 지난주보다 +${Math.round(w.best.d)}점`);
+ if(w.weak)lines.push(`약점: ${AREAS[w.weak.a]} · 다음 주 집중: ${DRILLS.filter(x=>x.area===w.weak.a&&!x.minStage).slice(0,2).map(x=>x.name).join(', ')}`);
+ w.games.forEach(g=>lines.push(`경기 ${short(g.date)} · ${g.min}분 · 스스로 ${g.rate||'-'}/5 · ${g.note}`));
  return lines.join('\n');
 }
 function copyBox(text){
@@ -711,6 +950,7 @@ function settings(){
  nav('set');
  app.innerHTML=`<div class="col"><h1>설정</h1>
  <div class="card col" style="gap:6px"><b>로그인 아이디</b><div>${esc(USER)}</div><div class="sub">기록은 이 휴대폰 브라우저에 아이디별로 저장돼요. 다른 기기에서는 백업을 붙여 넣어 옮겨요.</div></div>
+ <button class="btn ghost" id="gr2">성장 계획 (단계·시즌·포지션·경기 일정)</button>
  <div class="card row between"><b>소리와 음성 신호</b><button class="btn small" id="snd" style="width:auto;padding:0 18px">${D.sound?'켬':'끔'}</button></div>
  <div class="card col" style="gap:8px"><b>백업과 복원</b><button class="btn ghost small" id="bk" style="background:var(--chip)">백업 복사</button><textarea id="rs" rows="3" placeholder="백업 글을 여기에 붙여 넣으세요"></textarea><button class="btn ghost small" id="rb" style="background:var(--chip)">붙여 넣은 백업으로 복원</button><div id="out"></div></div>
  <div class="card col" style="gap:6px"><b>ReactionX 연결 팁</b><div class="sub">블루투스와 위치(GPS)를 같이 켜기 · 라이트를 모두 블루투스 모드로 · ReactionX 배터리 사용 "제한 없음" · 라이트를 먼저 켜고 앱 열기 · 훈련 중엔 무선 이어폰·워치 연결 끊기</div></div>
@@ -718,6 +958,7 @@ function settings(){
  <div class="sub" style="text-align:center">버전 ${VER}</div></div>`;
  bind('#snd',el=>{D.sound=!D.sound;save();el.textContent=D.sound?'켬':'끔'});
  bind('#bk',()=>copyBox(JSON.stringify(D)));
+ bind('#gr2',()=>go(grow));
  bind('#rb',()=>{try{const x=JSON.parse(document.getElementById('rs').value);if(!Array.isArray(x.checks))throw 0;D=Object.assign(blank(),x);save();toast('복원했어요');go(home)}catch(e){toast('백업 글이 올바르지 않아요')}});
  let armed=false;bind('#del',el=>{if(!armed){armed=true;el.textContent='한 번 더 누르면 모두 지워져요';return}D=blank();save();toast('지웠어요');go(home)});
 }

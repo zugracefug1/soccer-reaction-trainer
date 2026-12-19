@@ -1,14 +1,15 @@
 """
 축구 반응 훈련 (Soccer Reaction Trainer) - Streamlit 실행 파일
-버전: 1.1.0
+버전: 1.2.0
 
 현재 기능
 - 아이디·비밀번호 로그인 (계정은 Streamlit Cloud의 Secrets 에만 저장, 코드에는 없음)
 - 로그인 실패 5번이면 30초 동안 막음, 로그아웃 버튼
-- 로그인하면 app.html(휴대폰 훈련 화면, 훈련 17가지·레벨·미션·배지)을 띄우고, 기록은 아이디별로 브라우저에 저장
+- 로그인하면 app.html(휴대폰 훈련 화면, 훈련 19가지·성장 단계·월간 평가·레벨·미션·배지)을 띄우고, 기록은 아이디별로 브라우저에 저장
 - 반응 시간 측정은 전부 브라우저 안에서 해서 서버 지연이 섞이지 않음
 
 변경 이력
+- 1.2.0 (2026-12-19) app.html v1.2.0 연결 (성장 단계·월간 평가·시즌·포지션별 판단·주간 리포트 추가)
 - 1.1.0 (2026-12-19) app.html v1.1.0 연결 (실전 판단 훈련·레벨·미션·배지 추가)
 - 1.0.0 (2026-12-19) 첫 버전: 로그인, 훈련 화면 연결
 """
@@ -19,7 +20,7 @@ import time
 
 import streamlit as st
 
-VER = "1.1.0"
+VER = "1.2.0"
 HERE = pathlib.Path(__file__).parent
 
 st.set_page_config(page_title="축구 반응 훈련", layout="centered", initial_sidebar_state="collapsed")
