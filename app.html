@@ -1,24 +1,33 @@
 <!DOCTYPE html>
 <!--
-  축구 반응 훈련 (Soccer Reaction Trainer)  app.html  v1.0.0
+  축구 반응 훈련 (Soccer Reaction Trainer)  app.html  v1.1.0
   ─────────────────────────────────────────────
   축구 선수용 휴대폰 훈련 화면. Streamlit(app.py)이 로그인한 뒤 이 파일을 띄움.
   모든 측정은 휴대폰 브라우저 안에서 해서, 서버를 오가는 지연이 기록에 섞이지 않음.
 
   현재 기능
-  - 오늘: 컨디션 점수(최근 7일 평균과 비교), 반응 속도·빠른 발·몸 느낌, 통증 안내, 오늘 계획(날마다 바뀜), 연속 일수
+  - 오늘: 선수 레벨·경험치, 오늘의 미션 3개, 이번 주 챌린지, 컨디션 점수(최근 7일 평균과 비교),
+          통증 안내, 오늘 계획(날마다 바뀜, 4가지 훈련), 연속 일수
   - 컨디션 체크(매일 같은 3단계): 몸 상태 문답 → 화면 반응 테스트 10회(중간값) → 빠른 발 10초(+ReactionX 평균 선택 입력)
-  - 훈련 9가지
-      주요 움직임: 첫 발 반응 / 숄더 체크 후 턴 / 감속과 멈춤 (음성·화면 신호)
-      주변시: 시선 고정 숫자 찾기(정확도·반응 시간·단계 자동 조절) / 공 받기 전 좌우 확인
+  - 훈련 17가지
+      실전 판단: 상황 판단 퀴즈(경기 장면 보고 2.5초 안에 패스·드리블·슈팅, 콤보) /
+                 스캔 기억(0.4~1.1초 본 장면에서 빈 공간·우리 편 수, 단계 자동 조절) /
+                 골키퍼 읽기(기우는 반대 구석, 단계 자동 조절) / 1분 타깃 챌린지(초록 터치·빨강 참기·콤보)
+      주요 움직임: 첫 발 반응 / 숄더 체크 후 턴 / 감속과 멈춤 / 색+번호 콜 대시 / 수비 스텝 미러 / 가·가지마 대시(함정 신호)
+      주변시: 시선 고정 숫자 찾기(단계 자동 조절) / 공 받기 전 좌우 확인
       거리 감각: 콘 거리 맞히기(오차 %) / 목표 콘 패스(맞힌 개수)
-      협응: 리듬 스텝(박자 점점 빠르게) / 색 맞춰 좌우 터치(정확도·반응 시간)
+      협응: 리듬 스텝 / 색 맞춰 좌우 터치 / 리프팅 박자 챌린지(성공 개수)
+  - 재미 요소: 경험치·레벨(유소년→주전 후보→주전→에이스→국가대표 꿈나무), 미션 보상, 주간 챌린지 보상,
+               배지 12개, 훈련별 개인 최고 기록 알림
   - ReactionX 기록 넣기(모드·평균·가장 빠른·카운트)
-  - 기록: 14일 컨디션 막대, 영역별 점수와 변화, 회복(통증) 기록, 최근 훈련, 주간 요약 복사, 백업·복원
-  - 회복 배려: 통증 3 이상이면 그날은 뛰는 훈련을 빼고 가벼운 시각·손 훈련만 보여줌(진단하지 않음)
+  - 기록: 14일 컨디션 막대, 영역별 점수와 변화, 회복(통증) 기록, 배지, 개인 최고 기록, 최근 훈련, 주간 요약 복사, 백업·복원
+  - 회복 배려: 통증 3 이상이면 그날은 뛰는 훈련을 잠그고 화면 훈련만 보여줌(진단하지 않음)
   - 기록은 이 기기 브라우저에 로그인 아이디별로 저장
 
   변경 이력
+  v1.1.0 (2026-12-19) 실전 판단 훈련 4가지(상황 판단 퀴즈·스캔 기억·골키퍼 읽기·1분 타깃 챌린지),
+                      움직임·협응 훈련 4가지(색+번호 콜 대시·수비 스텝 미러·가·가지마 대시·리프팅 박자 챌린지) 추가.
+                      경험치·레벨·오늘의 미션·주간 챌린지·배지·개인 최고 기록 추가. 오늘 계획을 4가지 훈련으로 늘림.
   v1.0.0 (2026-12-19) 첫 버전. 시안(오늘·컨디션 체크·주변시 훈련·기록) 구현, 로그인 아이디별 저장, 선수 이름 표시 없음
 -->
 <html lang="ko">
@@ -86,6 +95,13 @@ label{font-size:14px;color:var(--sub);display:block;margin-bottom:4px}
 .warn{background:#5a2a17;border-radius:14px;padding:12px 14px;font-size:14px}
 .list{display:flex;flex-direction:column;gap:6px;font-size:14px}
 .list div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #1f5a44;padding-bottom:6px}
+.tgt{position:absolute;width:72px;height:72px;border-radius:36px;border:0;padding:0;touch-action:manipulation}
+.badge{border-radius:14px;padding:6px 10px;font-size:13px;background:var(--card);color:#8fb5a2}
+.badge.on{background:var(--acc);color:var(--dark);font-weight:700}
+.lvl{width:56px;height:56px;flex:none;border-radius:28px;background:var(--acc);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900}
+.choice{min-height:64px;border:0;border-radius:14px;background:var(--card);color:var(--ink);font-size:17px;font-weight:900;cursor:pointer}
+.choice.good{background:#2fbf71;color:#10231b}.choice.bad{background:#e5484d;color:#fff}
+.tbar{height:8px;background:var(--card);border-radius:4px;overflow:hidden}.tbar i{display:block;height:8px;background:var(--acc);width:100%}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffd9c2;outline-offset:2px}
 </style>
 </head>
@@ -96,10 +112,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 </nav></div>
 <script>
 {
-const VER='1.0.0';
+const VER='1.1.0';
 const USER=__USER__;
 const KEY='srt.v1.'+USER;
-const blank=()=>({checks:[],sessions:[],rx:[],lvl:{},sound:true});
+const blank=()=>({checks:[],sessions:[],rx:[],lvl:{},sound:true,xp:0,best:{},badges:[],mdone:{},wdone:{}});
 let D=load();
 function load(){try{return Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){return blank()}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
@@ -131,7 +147,7 @@ function tick(ms,id){return new Promise(r=>later(()=>{if(id===runId)r()},ms))}
 async function wait(ms,id){let left=ms;while(left>0){await tick(100,id);if(!paused)left-=100}}
 
 /* 훈련 목록 */
-const AREAS={move:'주요 움직임',vision:'주변시',dist:'거리 감각',coord:'협응'};
+const AREAS={game:'실전 판단',move:'주요 움직임',vision:'주변시',dist:'거리 감각',coord:'협응'};
 const DRILLS=[
 {id:'first',area:'move',name:'첫 발 반응',min:6,type:'cue',run:true,desc:'콘 4개를 앞·뒤·왼쪽·오른쪽 3m에 두고 가운데 서요. 신호가 나오면 그 방향 콘까지 첫 발부터 빠르게 치고 나갔다가 돌아와요.',cues:[['왼쪽','←','#3d8bff'],['오른쪽','→','#ff7a3d'],['앞','↑','#2fbf71'],['뒤','↓','#f4c430']],reps:8,sets:3,gap:[2800,4500],rest:40},
 {id:'turn',area:'move',name:'숄더 체크 후 턴',min:6,type:'cue',run:true,desc:'공을 받는 자세로 서요. "확인" 소리에 어깨 너머로 뒤를 보고, 이어서 나오는 방향으로 몸을 돌려 3걸음 치고 나가요.',pre:'확인',cues:[['왼쪽 턴','↶','#3d8bff'],['오른쪽 턴','↷','#ff7a3d']],reps:8,sets:3,gap:[3000,5000],rest:40},
@@ -141,7 +157,15 @@ const DRILLS=[
 {id:'guess',area:'dist',name:'콘 거리 맞히기',min:6,type:'dist',run:false,desc:'화면에 나온 거리만큼 눈대중으로 콘을 놓은 다음, 줄자나 걸음으로 재서 실제 거리를 넣어요.'},
 {id:'pass',area:'dist',name:'목표 콘 패스',min:6,type:'cue',run:false,hits:true,desc:'5m·10m·15m에 색이 다른 콘을 놓아요. 부르는 거리의 콘으로 패스하고, 끝나면 맞힌 개수를 넣어요.',cues:[['5미터','5','#2fbf71'],['10미터','10','#f4c430'],['15미터','15','#ff7a3d']],reps:10,sets:1,gap:[6000,8000],rest:0},
 {id:'rhythm',area:'coord',name:'리듬 스텝',min:5,type:'metro',run:true,desc:'박자 소리에 맞춰 제자리 스텝을 해요. "바꿔" 소리에 패턴이 바뀌고 박자가 점점 빨라져요.'},
-{id:'cross',area:'coord',name:'색 맞춰 좌우 터치',min:3,type:'tap',run:false,desc:'파란색이 나오면 왼쪽, 주황색이 나오면 오른쪽을 터치해요. 공이 뜨는 위치가 아니라 색을 보고 판단해요.'}
+{id:'cross',area:'coord',name:'색 맞춰 좌우 터치',min:3,type:'tap',run:false,desc:'파란색이 나오면 왼쪽, 주황색이 나오면 오른쪽을 터치해요. 공이 뜨는 위치가 아니라 색을 보고 판단해요.'},
+{id:'juggle',area:'coord',name:'리프팅 박자 챌린지',min:4,type:'metro',run:true,count:true,sec:40,restSec:20,phases:[[60,'리프팅 1단계'],[70,'리프팅 2단계'],[80,'리프팅 3단계']],desc:'박자 소리 한 번에 공 터치 한 번. 공을 떨어뜨리면 바로 다시 시작하고, 끝나면 박자에 맞춰 성공한 개수를 대략 넣어요.'},
+{id:'colornum',area:'move',name:'색+번호 콜 대시',min:6,type:'cue',run:true,desc:'왼쪽 줄(1번)과 오른쪽 줄(2번)에 빨강·노랑·파랑 콘을 하나씩 두세요. "빨강 2"면 오른쪽 줄 빨강 콘까지 대시했다가 돌아와요.',cues:[['빨강 1','1','#e5484d'],['빨강 2','2','#e5484d'],['노랑 1','1','#f4c430'],['노랑 2','2','#f4c430'],['파랑 1','1','#3d8bff'],['파랑 2','2','#3d8bff']],reps:8,sets:3,gap:[3500,5500],rest:40},
+{id:'mirror',area:'move',name:'수비 스텝 미러',min:5,type:'cue',run:true,desc:'수비 자세(무릎 굽히고 낮게)로 서서, 화살표 방향으로 사이드 스텝 두 번 하고 바로 자세를 잡아요. 신호가 빠르게 바뀌어요.',cues:[['왼쪽','←','#3d8bff'],['오른쪽','→','#ff7a3d'],['앞으로','↑','#2fbf71'],['뒤로','↓','#f4c430']],reps:12,sets:3,gap:[1200,2600],rest:40},
+{id:'gonogo',area:'move',name:'가·가지마 대시',min:5,type:'cue',run:true,trapAsk:true,desc:'출발 자세로 서요. "가"에만 5m 대시하고, "가지마"(빨강)에는 꾹 참아요. 끝나면 함정에 속아 출발한 횟수를 넣어요.',cues:[['가','▶','#2fbf71'],['가지마','✕','#e5484d',1],['가','▶','#2fbf71']],reps:10,sets:3,gap:[2000,4500],rest:40},
+{id:'decide',area:'game',name:'상황 판단 퀴즈',min:4,type:'decide',run:false,desc:'위에서 본 경기 장면이 나와요. 공을 가진 "나"가 지금 할 가장 좋은 선택을 2.5초 안에 골라요. 연속으로 맞히면 콤보 점수가 붙어요.'},
+{id:'scanmem',area:'game',name:'스캔 기억',min:4,type:'scanmem',run:false,desc:'공 받기 전에 어깨 너머로 본 장면이라고 생각해요. 장면이 잠깐 보였다가 사라지면, 빈 공간이나 우리 편 수를 맞혀요.'},
+{id:'keeper',area:'game',name:'골키퍼 읽기',min:3,type:'keeper',run:false,desc:'골키퍼가 한쪽으로 기울어 있어요. 기운 반대쪽 구석을 빠르게 골라요. 단계가 오르면 기울기가 작아져요.'},
+{id:'target',area:'game',name:'1분 타깃 챌린지',min:2,type:'target',run:false,desc:'1분 동안 초록 공은 바로 터치, 빨강 공은 참아요. 연속으로 맞히면 콤보로 점수가 커지고, 빨강을 누르면 3점이 깎여요.'}
 ];
 const drill=id=>DRILLS.find(d=>d.id===id);
 
@@ -149,12 +173,63 @@ function todayCheck(){return D.checks.find(c=>c.date===today())}
 function doneToday(id){return D.sessions.some(s=>s.date===today()&&s.drill===id)}
 function plan(){
  const n=dayNo(),c=todayCheck();
- if(c&&c.pain>=3)return ['fix','cross'];
- const mv=['first','turn','stop'][n%3],vi=['fix','scan'][n%2],third=n%2?(Math.floor(n/2)%2?'guess':'pass'):(Math.floor(n/2)%2?'rhythm':'cross');
- return [mv,vi,third];
+ if(c&&c.pain>=3)return ['fix','decide','scanmem','cross'];
+ const mv=['first','colornum','turn','mirror','stop','gonogo'][n%6],vi=['fix','scan','scanmem'][n%3];
+ const third=n%2?['guess','pass'][Math.floor(n/2)%2]:['rhythm','cross','juggle'][Math.floor(n/2)%3];
+ const game=['decide','keeper','target','decide'][n%4];
+ return [mv,vi,third,vi==='scanmem'&&game==='decide'?'target':game];
 }
 function tomorrowArea(){const n=dayNo()+1;return n%2?'거리 감각':'협응'}
 
+/* 성장: 경험치·레벨·배지·미션·주간 챌린지 */
+function levelOf(xp){let l=1,need=100;while(xp>=need){xp-=need;l++;need+=20}return {l,cur:xp,need}}
+const STAGE=l=>l<5?'유소년':l<10?'주전 후보':l<15?'주전':l<20?'에이스':'국가대표 꿈나무';
+const meta=s=>s.meta||{};
+const BADGES=[
+ ['s3','3일 연속',()=>streak()>=3],
+ ['s7','7일 연속',()=>streak()>=7],
+ ['s30','30일 연속',()=>streak()>=30],
+ ['rt30','반응 0.30초 돌파',()=>D.checks.some(c=>c.rt&&c.rt<=300)],
+ ['rt25','반응 0.25초 돌파',()=>D.checks.some(c=>c.rt&&c.rt<=250)],
+ ['combo10','판단왕 콤보 10',()=>D.sessions.some(s=>s.drill==='decide'&&meta(s).combo>=10)],
+ ['t50','타깃 50점',()=>D.sessions.some(s=>s.drill==='target'&&meta(s).points>=50)],
+ ['held','참을성 있는 수비수',()=>D.sessions.some(s=>s.drill==='target'&&meta(s).held>=9)],
+ ['hawk','매의 눈',()=>D.sessions.some(s=>s.drill==='scanmem'&&meta(s).acc>=.9)],
+ ['gk','골키퍼 마스터',()=>D.sessions.some(s=>s.drill==='keeper'&&meta(s).acc>=1)],
+ ['all','모든 훈련 해 보기',()=>DRILLS.every(x=>D.sessions.some(s=>s.drill===x.id))],
+ ['n50','훈련 50번',()=>D.sessions.length>=50]
+];
+function newBadges(){const got=[];BADGES.forEach(([k,n,f])=>{if(!D.badges.includes(k)&&f()){D.badges.push(k);got.push(n)}});return got}
+const badgeName=k=>(BADGES.find(b=>b[0]===k)||[0,k])[1];
+function hashStr(t){let h=7;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)}
+function missions(){
+ const c=todayCheck(),hurt=c&&c.pain>=3,h=hashStr(today()+USER);
+ const pool=[
+  {t:'상황 판단 퀴즈 콤보 5 넘기기',id:'decide',ok:s=>s.drill==='decide'&&meta(s).combo>=5},
+  {t:'스캔 기억 정답률 70% 넘기기',id:'scanmem',ok:s=>s.drill==='scanmem'&&meta(s).acc>=.7},
+  {t:'골키퍼 읽기 12개 이상 맞히기',id:'keeper',ok:s=>s.drill==='keeper'&&meta(s).ok>=12},
+  {t:'1분 타깃 챌린지 30점 넘기기',id:'target',ok:s=>s.drill==='target'&&meta(s).points>=30},
+  {t:'시선 고정 숫자 찾기 80% 넘기기',id:'fix',ok:s=>s.drill==='fix'&&meta(s).acc>=.8}
+ ];
+ const run=['colornum','mirror','gonogo','first','turn'].map(id=>({t:drill(id).name+' 끝까지 하기',id,ok:s=>s.drill===id&&meta(s).full}));
+ const m2=pool[h%pool.length],m3=hurt?pool[(h+2)%pool.length]:run[(h>>4)%run.length];
+ return [{t:'컨디션 체크 하기',id:'check',done:!!c},...[m2,m3].map(m=>({t:m.t,id:m.id,done:D.sessions.some(s=>s.date===today()&&m.ok(s))}))];
+}
+function weekKey(){const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return dk(d)}
+function weekly(){
+ const wk=weekKey(),i=hashStr(wk)%3,ss=D.sessions.filter(s=>s.date>=wk),left=7-(new Date().getDay()+6)%7;
+ if(i===0)return {t:'이번 주 5일 훈련하기',v:new Set([...D.checks.filter(c=>c.date>=wk).map(c=>c.date),...ss.map(s=>s.date)]).size,goal:5,left};
+ if(i===1)return {t:'상황 판단 퀴즈 정답률 80% 넘기기 3번',v:ss.filter(s=>s.drill==='decide'&&meta(s).acc>=.8).length,goal:3,left};
+ return {t:'이번 주 훈련 15번 하기',v:ss.length,goal:15,left};
+}
+function reward(base){
+ const before=levelOf(D.xp).l,notes=[];let xp=base;
+ const ms=missions().filter(m=>m.done).length,paid=D.mdone[today()]||0;
+ if(ms>paid){xp+=(ms-paid)*50;notes.push('오늘의 미션 완료 +'+(ms-paid)*50+' XP');D.mdone[today()]=ms}
+ const w=weekly(),wk=weekKey();if(w.v>=w.goal&&!D.wdone[wk]){D.wdone[wk]=1;xp+=150;notes.push('이번 주 챌린지 달성 +150 XP')}
+ D.xp+=xp;const after=levelOf(D.xp).l,badges=newBadges();save();
+ return {xp,notes,lvUp:after>before?after:0,badges};
+}
 /* 컨디션 점수 */
 function baseline(f){const xs=D.checks.filter(c=>c.date!==today()&&c[f]>0).slice(-7).map(c=>c[f]);return xs.length?median(xs):0}
 function calc(c){
@@ -176,10 +251,11 @@ function bind(sel,fn){app.querySelectorAll(sel).forEach(el=>el.addEventListener(
 function home(){
  nav('home');
  const c=todayCheck(),prev=D.checks.filter(x=>x.date!==today()).slice(-7).map(x=>x.score),pa=prev.length?Math.round(avg(prev)):0;
+ const lv=levelOf(D.xp),ms=missions(),w=weekly(),st=streak();
  let card;
  if(c){
   const d=c.score-pa,txt=!prev.length?'첫 기록이에요. 며칠 쌓이면 평소와 비교해요':d>=5?'평소보다 좋아요':d>=2?'평소보다 조금 좋아요':d>-2?'평소와 비슷해요':d>-5?'평소보다 조금 낮아요':'평소보다 낮아요. 오늘은 강도를 낮춰도 좋아요';
-  const pain=c.pain>=3?'통증 '+c.pain+' / 10 · 오늘은 뛰는 훈련을 빼고 가벼운 훈련만 해요. 통증이 이어지면 코치님이나 병원과 상의해 주세요.':'부상 부위 통증 '+c.pain+' / 10 · 오늘은 정해진 강도로 해도 돼요';
+  const pain=c.pain>=3?'통증 '+c.pain+' / 10 · 오늘은 뛰는 훈련을 잠그고 화면 훈련만 해요. 통증이 이어지면 코치님이나 병원과 상의해 주세요.':'부상 부위 통증 '+c.pain+' / 10 · 오늘은 정해진 강도로 해도 돼요';
   card=`<div class="paper"><div class="sub">오늘 컨디션</div><div class="row" style="align-items:baseline"><div class="big">${c.score}</div><div style="font-weight:700;color:#c4501b">${txt}</div></div>
   ${prev.length?`<div class="bar"><i style="width:${clamp(c.score,0,100)}%"></i><u style="left:${clamp(pa,0,100)}%"></u></div><div class="sub" style="font-size:12px">검은 선은 최근 7일 평균 ${pa}</div>`:''}
   <div class="tiles"><div class="tile"><span class="sub">반응 속도</span><b>${(c.rt/1000).toFixed(2)}초</b></div><div class="tile"><span class="sub">빠른 발</span><b>${c.feet?c.feet+'회':'-'}</b></div><div class="tile"><span class="sub">몸 느낌</span><b>${((c.sleep+c.fatigue+c.sore)/3).toFixed(1)} / 5</b></div></div>
@@ -187,18 +263,24 @@ function home(){
  }else card=`<div class="paper"><div class="sub">오늘 컨디션</div><div style="font-size:20px;font-weight:900">아직 오늘 체크를 안 했어요</div><div class="sub">매일 같은 순서로 5분이면 끝나요. 날마다 비교하려면 비슷한 시간에 하는 게 좋아요.</div></div>`;
  const p=plan(),items=[{id:'check',name:'동적 워밍업 + 컨디션 체크',sub:'매일 같은 순서 · 5분',done:!!c}].concat(p.map(id=>{const d=drill(id);return {id,name:d.name,sub:AREAS[d.area]+' · '+d.min+'분',done:doneToday(id)}}));
  const total=5+p.reduce((s,id)=>s+drill(id).min,0),next=items.findIndex(i=>!i.done);
+ const recentB=D.badges.slice(-3).map(badgeName);
  app.innerHTML=`<div class="col">
- <div class="between" style="align-items:flex-end"><div><div class="sub">${prettyDate(today())}</div><h1>오늘 훈련</h1></div><div class="sub">${streak()?'연속 '+streak()+'일째':''}</div></div>
+ <div class="between" style="align-items:flex-end"><div><div class="sub">${prettyDate(today())}</div><h1>오늘 훈련</h1></div><div style="text-align:right">${st?`<div class="sub" style="font-size:12px">연속</div><div style="font-size:20px;font-weight:900;color:#ffb48a">${st}일</div>`:''}</div></div>
+ <div class="paper"><div class="row"><div class="lvl">${lv.l}</div><div style="flex:1"><div class="sub">선수 레벨 ${lv.l} · ${STAGE(lv.l)} 단계</div><div style="font-size:17px;font-weight:900">다음 레벨까지 ${lv.need-lv.cur} XP</div></div></div>
+ <div class="abar"><i style="width:${Math.round(lv.cur/lv.need*100)}%"></i></div>
+ ${recentB.length?`<div class="chips">${recentB.map(b=>`<span class="badge on" style="font-size:12px">${b}</span>`).join('')}</div>`:'<div class="sub" style="font-size:12px">훈련을 하면 경험치와 배지를 받아요</div>'}</div>
+ <h2>오늘의 미션 · 3개 중 ${ms.filter(m=>m.done).length}개 완료</h2>
+ <div class="col" style="gap:8px">${ms.map((m,i)=>`<button class="plan ${m.done?'done':''}" ${m.id?`data-id="${m.id}"`:''}><span class="num">${m.done?'✓':i+1}</span><span style="flex:1"><b>${esc(m.t)}</b><span class="sub" style="font-size:12px">${m.done?'완료':'완료하면 +50 XP'}</span></span></button>`).join('')}</div>
  ${card}
  <div class="between"><h2>오늘 계획 ${total}분</h2><div class="sub" style="font-size:12px">내일은 ${tomorrowArea()}</div></div>
  <div class="col" style="gap:8px">${items.map((it,i)=>`<button class="plan ${it.done?'done':i===next?'next':''}" data-id="${it.id}"><span class="num">${it.done?'✓':i+1}</span><span style="flex:1"><b>${esc(it.name)}</b><span class="sub" style="font-size:12px">${esc(it.sub)}</span></span></button>`).join('')}</div>
  ${next<0?'<div class="card" style="text-align:center;font-weight:700">오늘 계획을 모두 마쳤어요. 수고했어요!</div>':`<button class="btn" id="go">${next===0?'컨디션 체크 시작':esc(items[next].name)+' 시작'}</button>`}
+ <div class="card col" style="gap:6px"><div class="between"><b>이번 주 챌린지</b><span class="sub" style="font-size:12px">${w.v>=w.goal?'달성!':w.left+'일 남음'}</span></div><div style="font-size:13px">${w.t} · ${Math.min(w.v,w.goal)} / ${w.goal} · 달성하면 +150 XP</div><div class="abar" style="background:var(--deep)"><i style="width:${Math.min(100,Math.round(w.v/w.goal*100))}%;background:#9bd6b5"></i></div></div>
  <div class="sub" style="text-align:center;font-size:12px">ReactionX 라이트가 없어도 모든 훈련을 할 수 있어요</div></div>`;
- const open=id=>id==='check'?go(check):go(intro,id);
- bind('.plan',el=>open(el.dataset.id));
+ const open=id=>{if(id==='check')return go(check);const d=drill(id),cc=todayCheck();if(cc&&cc.pain>=3&&d.run){toast('오늘은 통증 때문에 쉬는 훈련이에요');return}go(intro,id)};
+ bind('.plan[data-id]',el=>open(el.dataset.id));
  bind('#go',()=>open(items[next].id));
 }
-
 /* 컨디션 체크 */
 function check(){
  nav('home');
@@ -246,7 +328,7 @@ function check(){
    for(let s=10;s>0;s--){fm.textContent=s;await wait(1000,id)}
    fm.textContent='그만!';beep(440,500);say('그만');running=false;later(()=>{fm.textContent='다시 하려면 터치'},2000);document.getElementById('feet').focus()});
   bind('#sv',()=>{c.feet=+document.getElementById('feet').value||0;c.rx=+document.getElementById('rx').value||0;c.score=calc(c);
-   D.checks=D.checks.filter(x=>x.date!==today());D.checks.push(c);save();say('저장했어요');go(home)});
+   const first=!D.checks.some(x=>x.date===today());D.checks=D.checks.filter(x=>x.date!==today());D.checks.push(c);save();const r=first?reward(30):{xp:0,notes:[],lvUp:0,badges:[]};say('저장했어요');go(home);if(r.xp)toast('컨디션 체크 +'+r.xp+' XP'+(r.badges.length?' · 새 배지: '+r.badges.join(', '):''))});
  }
  step1();
 }
@@ -289,38 +371,50 @@ function intro(id){
  ${d.type==='cue'||d.type==='metro'?'<div class="sub">휴대폰 소리를 크게 하고 2~3m 떨어진 곳에 세워 두세요.</div>':''}
  <button class="btn" id="st">시작</button></div>`;
  bindBack(home);
- bind('#st',()=>{unlock();go({cue:runCue,periph:runPeriph,dist:runDist,metro:runMetro,tap:runTap}[d.type],d)});
+ bind('#st',()=>{unlock();go({cue:runCue,periph:runPeriph,dist:runDist,metro:runMetro,tap:runTap,decide:runDecide,scanmem:runScan,keeper:runKeeper,target:runTarget}[d.type],d)});
 }
-function ctrl(){return `<div class="row"><button class="btn ghost small" id="pz">일시 정지</button><button class="btn ghost small" id="snd">소리 ${D.sound?'켬':'끔'}</button><button class="btn ghost small" id="qt">그만</button></div>`}
+function ctrl(){return `<div class="row"><button class="btn ghost small" id="pz">${paused?'계속':'일시 정지'}</button><button class="btn ghost small" id="snd">소리 ${D.sound?'켬':'끔'}</button><button class="btn ghost small" id="qt">그만</button></div>`}
 function bindCtrl(onQuit){
  bind('#pz',el=>{paused=!paused;el.textContent=paused?'계속':'일시 정지'});
  bind('#snd',el=>{D.sound=!D.sound;save();el.textContent='소리 '+(D.sound?'켬':'끔')});
  bind('#qt',()=>onQuit());
 }
-function record(d,score,detail){D.sessions.push({date:today(),drill:d.id,area:d.area,score:Math.round(clamp(score,0,100)),detail:detail||''});save()}
-function finish(d,score,detail,extra){
- record(d,score,detail);stopAll();say('끝! 수고했어요');
- app.innerHTML=`<div class="col">${head(d.name)}<div class="paper"><div class="sub">오늘 점수</div><div class="big">${Math.round(clamp(score,0,100))}</div><div>${esc(detail)}</div></div>${extra||''}
- <button class="btn" id="hm">오늘 화면으로</button><button class="btn ghost" id="ag">한 번 더</button></div>`;
+function record(d,score,detail,meta){D.sessions.push({date:today(),drill:d.id,area:d.area,score:Math.round(clamp(score,0,100)),detail:detail||'',meta:meta||{}});save()}
+function finish(d,score,detail,extra,mt,raw){
+ const sc=Math.round(clamp(score,0,100)),key=raw!=null?raw:sc,prevBest=D.best[d.id];
+ record(d,sc,detail,mt);
+ const pb=prevBest!=null&&key>prevBest;if(prevBest==null||key>prevBest)D.best[d.id]=key;
+ const r=reward(20+Math.round(sc/5));stopAll();
+ say(pb?'개인 최고 기록!':r.lvUp?'레벨 업!':'끝! 수고했어요');beep(pb||r.lvUp?1300:1000,200);
+ const lv=levelOf(D.xp);
+ app.innerHTML=`<div class="col">${head(d.name)}
+ ${pb?`<h1>개인 최고 기록을 ${key-prevBest}점 넘었어요!</h1>`:r.lvUp?`<h1>레벨 ${r.lvUp}이 됐어요!</h1>`:''}
+ <div class="paper"><div class="sub">${raw!=null?'점수':'오늘 점수'}</div><div class="row" style="align-items:baseline"><div class="big">${key}</div>${prevBest!=null?`<div style="font-weight:700;color:#c4501b">${pb?'최고 기록 '+prevBest+' → '+key:'최고 기록 '+Math.max(prevBest,key)}</div>`:'<div style="font-weight:700;color:#c4501b">첫 기록이에요</div>'}</div><div>${esc(detail)}</div></div>
+ ${r.badges.map(b=>`<div class="card row"><span class="lvl" style="width:52px;height:52px;font-size:13px;background:#f4c430;color:#10231b">NEW</span><span><b style="font-size:16px">새 배지: ${esc(b)}</b></span></div>`).join('')}
+ <div class="card col" style="gap:6px"><div class="between"><b>받은 경험치</b><b style="color:#ffb48a">+${r.xp} XP</b></div><div class="abar" style="background:var(--deep)"><i style="width:${Math.round(lv.cur/lv.need*100)}%"></i></div><div class="sub" style="font-size:12px">레벨 ${lv.l+1}까지 ${lv.need-lv.cur} XP 남았어요</div>${r.notes.map(n=>`<div style="font-size:13px">${esc(n)}</div>`).join('')}</div>
+ ${extra||''}
+ <button class="btn" id="ag">한 번 더 도전</button><button class="btn ghost" id="hm">오늘 화면으로</button></div>`;
  bindBack(home);bind('#hm',()=>go(home));bind('#ag',()=>go(intro,d.id));
 }
-function rateEnd(d,doneReps,total){
- stopAll();
- app.innerHTML=`<div class="col">${head(d.name)}<div class="paper"><b>${d.hits?'맞힌 개수를 넣어 주세요':'오늘 동작은 어땠어요?'}</b>
- ${d.hits?`<input id="hit" type="number" inputmode="numeric" min="0" max="${doneReps}" placeholder="${doneReps}개 중" style="background:#fff;color:#10231b">`:`<div class="chips" id="rt">${['많이 아쉬움','아쉬움','보통','좋음','아주 좋음'].map((x,i)=>`<button data-v="${i+1}">${x}</button>`).join('')}</div>`}
- <div class="sub">${doneReps} / ${total}회 했어요</div></div><button class="btn" id="ok">저장</button></div>`;
- bindBack(home);let r=0;
+function rateEnd(d,doneReps,total,traps){
+ stopAll();traps=traps||0;
+ const ask=d.hits?'맞힌 개수를 넣어 주세요':d.trapAsk?`함정 신호(가지마)에 출발해 버린 횟수를 넣어 주세요`:'오늘 동작은 어땠어요?';
+ const input=d.hits?`<input id="hit" type="number" inputmode="numeric" min="0" max="${doneReps}" placeholder="${doneReps}개 중" style="background:#fff;color:#10231b">`:d.trapAsk?`<input id="hit" type="number" inputmode="numeric" min="0" max="${traps}" placeholder="함정 ${traps}번 중" style="background:#fff;color:#10231b">`:`<div class="chips" id="rt">${['많이 아쉬움','아쉬움','보통','좋음','아주 좋음'].map((x,i)=>`<button data-v="${i+1}">${x}</button>`).join('')}</div>`;
+ app.innerHTML=`<div class="col">${head(d.name)}<div class="paper"><b>${ask}</b>${input}
+ <div class="sub">${doneReps} / ${total}회 했어요${d.trapAsk?' · 함정 신호 '+traps+'번':''}</div></div><button class="btn" id="ok">저장</button></div>`;
+ bindBack(home);let r=0;const full=doneReps>=total;
  bind('#rt button',el=>{r=+el.dataset.v;app.querySelectorAll('#rt button').forEach(b=>b.classList.toggle('on',b===el))});
- bind('#ok',()=>{if(d.hits){const h=clamp(+document.getElementById('hit').value||0,0,doneReps);finish(d,doneReps?h/doneReps*100:0,`${doneReps}개 중 ${h}개 맞힘`)}
-  else{if(!r){toast('하나 골라 주세요');return}finish(d,r*20*Math.min(1,doneReps/total+.2),`${doneReps}/${total}회 · 스스로 평가 ${r}/5`)}});
+ bind('#ok',()=>{const part=Math.min(1,doneReps/total+.2);
+  if(d.hits){const h=clamp(+document.getElementById('hit').value||0,0,doneReps);finish(d,doneReps?h/doneReps*100:0,`${doneReps}개 중 ${h}개 맞힘`,'',{full,hits:h})}
+  else if(d.trapAsk){const f=clamp(+document.getElementById('hit').value||0,0,traps);finish(d,(traps?(1-f/traps)*100:100)*part,`${doneReps}/${total}회 · 함정 ${traps}번 중 ${f}번 속음`,'',{full,fooled:f})}
+  else{if(!r){toast('하나 골라 주세요');return}finish(d,r*20*part,`${doneReps}/${total}회 · 스스로 평가 ${r}/5`,'',{full})}});
 }
-
 /* 음성·화면 신호 훈련 */
 async function runCue(d){
- const id=runId,total=d.reps*d.sets;let done=0,last=-1;
+ const id=runId,total=d.reps*d.sets;let done=0,last=-1,traps=0;
  app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${d.name}</h1><div id="tm" style="font-size:18px;font-weight:700;color:#ffb48a"></div></div>
  <div class="cue" id="cue"><div class="a" id="ca">·</div><div class="l" id="cl">준비</div></div><div class="sub" id="cs"></div>${ctrl()}</div>`;
- bindCtrl(()=>rateEnd(d,done,total));
+ bindCtrl(()=>rateEnd(d,done,total,traps));
  const ca=document.getElementById('ca'),cl=document.getElementById('cl'),cue=document.getElementById('cue'),cs=document.getElementById('cs'),tm=document.getElementById('tm');
  const show=(a,l,col)=>{ca.textContent=a;cl.textContent=l;cue.style.background=col||'var(--deep)';cue.style.color=col?'#10231b':'var(--ink)'};
  say('준비');await wait(2500,id);
@@ -330,12 +424,12 @@ async function runCue(d){
    await wait(rnd(d.gap[0],d.gap[1]),id);
    if(d.pre){show('◎',d.pre,'#b9d3c6');say(d.pre);beep(700,80);await wait(1000,id)}
    let k;if(d.alt)k=(last+1)%d.cues.length;else{do{k=Math.floor(Math.random()*d.cues.length)}while(d.cues.length>1&&k===last&&Math.random()<.6)}
-   last=k;const [l,a,col]=d.cues[k];show(a,l,col);say(l);beep(1000,90);done++;
+   last=k;const [l,a,col,trap]=d.cues[k];if(trap)traps++;show(a,l,col);say(l);beep(trap?500:1000,90);done++;
    await wait(1300,id);
   }
   if(s<d.sets&&d.rest){for(let t=d.rest;t>0;t--){show(t,'쉬는 시간');tm.textContent='';await wait(1000,id)}say('다음 세트')}
  }
- rateEnd(d,done,total);
+ rateEnd(d,done,total,traps);
 }
 
 /* 주변시: 시선 고정 숫자 찾기 */
@@ -351,7 +445,7 @@ async function runPeriph(d){
  const clock=()=>{const s=Math.floor((performance.now()-started)/1000);tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');later(()=>{if(id===runId)clock()},500)};clock();
  let n=0;const end=()=>{const acc=n?ok/n:0,art=rts.length?avg(rts)/1000:1.5,score=acc*60+clamp((1.2-art)/0.8,0,1)*40;
   let nl=lv;if(n>=N&&acc>=.85)nl=Math.min(8,lv+1);else if(n>=N&&acc<.6)nl=Math.max(1,lv-1);D.lvl.fix=nl;
-  finish(d,score,`${n}번 중 ${ok}번 맞힘 · 평균 ${art.toFixed(2)}초 · 단계 ${lv}`,nl!==lv?`<div class="card">다음 단계: ${nl}</div>`:'')};
+  finish(d,score,`${n}번 중 ${ok}번 맞힘 · 평균 ${art.toFixed(2)}초 · 단계 ${lv}`,nl!==lv?`<div class="card">다음 단계: ${nl}</div>`:'',{acc})};
  bindCtrl(end);
  let answered=true;
  slots.forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(answered||cur<0)return;answered=true;const good=+b.dataset.i===cur;
@@ -377,7 +471,7 @@ async function runTap(d){
  <div class="row"><button class="btn" id="L" style="background:#3d8bff;min-height:110px;font-size:20px">왼쪽</button><button class="btn" id="R" style="min-height:110px;font-size:20px">오른쪽</button></div>
  <div class="sub" id="st">0 / ${N}</div>${ctrl()}</div>`;
  const ball=document.getElementById('ball');
- const end=()=>{const acc=n?ok/n:0,art=rts.length?avg(rts)/1000:1.2;finish(d,acc*60+clamp((1.0-art)/0.6,0,1)*40,`${n}번 중 ${ok}번 맞힘 · 평균 ${art.toFixed(2)}초`)};
+ const end=()=>{const acc=n?ok/n:0,art=rts.length?avg(rts)/1000:1.2;finish(d,acc*60+clamp((1.0-art)/0.6,0,1)*40,`${n}번 중 ${ok}번 맞힘 · 평균 ${art.toFixed(2)}초`,'',{acc})};
  bindCtrl(end);
  const hit=side=>{if(answered)return;answered=true;ball.style.display='none';if(side===want){ok++;rts.push(performance.now()-t0);beep(1000,60)}else beep(300,150);document.getElementById('st').textContent=ok+' 맞힘 · '+(n+1)+' / '+N};
  ['L','R'].forEach(k=>document.getElementById(k).addEventListener('pointerdown',e=>{e.preventDefault();hit(k)}));
@@ -402,26 +496,175 @@ function runDist(d){
   bindBack(home);
   bind('#nx',()=>{const a=+document.getElementById('ac').value;if(!a){toast('잰 거리를 넣어 주세요');return}
    const e=Math.abs(a-target)/target*100;errs.push(e);toast(`오차 ${e.toFixed(0)}% (${a>target?'멀게':'가깝게'} 놓았어요)`);
-   if(errs.length>=N){const m=avg(errs);finish(d,100-m*2,`평균 오차 ${m.toFixed(0)}%`)}else q()});
+   if(errs.length>=N){const m=avg(errs);finish(d,100-m*2,`평균 오차 ${m.toFixed(0)}%`,'',{err:m})}else q()});
  }
  q();
 }
 
 /* 협응: 리듬 스텝 */
 async function runMetro(d){
- const id=runId,P=[[100,'양발 스텝'],[110,'왼발만'],[110,'오른발만'],[120,'좌우 교차'],[130,'양발 빠르게'],[140,'좌우 교차 빠르게']];let ph=0;
+ const id=runId,P=d.phases||[[100,'양발 스텝'],[110,'왼발만'],[110,'오른발만'],[120,'좌우 교차'],[130,'양발 빠르게'],[140,'좌우 교차 빠르게']],sec=d.sec||30,rest=d.restSec==null?15:d.restSec;let ph=0,beats=0;
  app.innerHTML=`<div class="col"><h1 style="font-size:20px">${d.name}</h1><div class="cue" id="cue"><div class="a" id="ca" style="font-size:80px">♩</div><div class="l" id="cl">준비</div><div class="sub" id="cb"></div></div><div class="sub" id="cs"></div>${ctrl()}</div>`;
- bindCtrl(()=>rateEnd(d,ph,P.length));
+ const end=()=>d.count?countEnd(d,beats,ph>=P.length):rateEnd(d,ph,P.length);
+ bindCtrl(end);
  const ca=document.getElementById('ca'),cl=document.getElementById('cl'),cb=document.getElementById('cb'),cs=document.getElementById('cs'),cue=document.getElementById('cue');
  say('준비');await wait(2500,id);
  for(ph=0;ph<P.length;ph++){
   const [bpm,name]=P[ph];cl.textContent=name;cb.textContent=bpm+' 박자';cs.textContent=`${ph+1} / ${P.length}`;say(ph?'바꿔, '+name:name);await wait(1800,id);
-  const beat=60000/bpm,n=Math.round(30000/beat);
-  for(let i=0;i<n;i++){const acc=i%4===0;beep(acc?1200:800,acc?90:50);cue.style.background=acc?'var(--acc)':'var(--deep)';ca.style.color=acc?'#10231b':'var(--ink)';await wait(beat,id)}
+  const beat=60000/bpm,n=Math.round(sec*1000/beat);
+  for(let i=0;i<n;i++){const acc=i%4===0;beep(acc?1200:800,acc?90:50);beats++;cue.style.background=acc?'var(--acc)':'var(--deep)';ca.style.color=acc?'#10231b':'var(--ink)';await wait(beat,id)}
   cue.style.background='var(--deep)';ca.style.color='var(--ink)';
-  if(ph<P.length-1){for(let t=15;t>0;t--){cl.textContent='쉬는 시간 '+t;await wait(1000,id)}}
+  if(ph<P.length-1){for(let t=rest;t>0;t--){cl.textContent='쉬는 시간 '+t;await wait(1000,id)}}
  }
- rateEnd(d,P.length,P.length);
+ end();
+}
+function countEnd(d,beats,full){
+ stopAll();
+ app.innerHTML=`<div class="col">${head(d.name)}<div class="paper"><b>박자에 맞춰 성공한 개수(전체)를 넣어 주세요</b><input id="hit" type="number" inputmode="numeric" min="0" max="${beats}" placeholder="박자 ${beats}번 중" style="background:#fff;color:#10231b"></div><button class="btn" id="ok">저장</button></div>`;
+ bindBack(home);
+ bind('#ok',()=>{const h=clamp(+document.getElementById('hit').value||0,0,beats);finish(d,beats?h/beats*100:0,`박자 ${beats}번 중 ${h}개 성공`,'',{full,hits:h})});
+}
+/* 실전 판단: 공통 그림 */
+const GOAL={x:175,y:12};
+function nearLine(a,b,ps,w){return ps.some(p=>{const vx=b.x-a.x,vy=b.y-a.y,l2=vx*vx+vy*vy||1,t=clamp(((p.x-a.x)*vx+(p.y-a.y)*vy)/l2,0,1);return Math.hypot(p.x-(a.x+t*vx),p.y-(a.y+t*vy))<w})}
+function classify(s){
+ const {me,def,mate}=s,inShoot=me.y<175&&Math.abs(me.x-175)<85;
+ if(inShoot&&!nearLine(me,GOAL,def,24))return 'shoot';
+ const space=!def.some(p=>p.y<me.y&&me.y-p.y<120&&Math.abs(p.x-me.x)<70);
+ const open=mate.filter(m=>!def.some(p=>Math.hypot(p.x-m.x,p.y-m.y)<50)&&!nearLine(me,m,def,22)&&m.y<me.y+30);
+ if(space&&!inShoot)return open.length?'?':'dribble';
+ if(open.length)return 'pass';
+ return '?';
+}
+function makeScene(type){
+ const r=(a,b)=>Math.round(rnd(a,b)),mark=m=>{const a=rnd(0,6.283),l=rnd(30,38);return {x:Math.round(m.x+Math.cos(a)*l),y:Math.round(m.y+Math.sin(a)*l)}};
+ for(let k=0;k<400;k++){
+  let me,def=[],mate=[];
+  if(type==='shoot'){me={x:r(120,230),y:r(100,165)};def=[{x:r(30,105),y:r(50,230)},{x:r(245,320),y:r(50,230)},{x:r(40,310),y:r(me.y+40,330)}];mate=[{x:r(30,320),y:r(200,340)}]}
+  else if(type==='pass'){me={x:r(110,240),y:r(180,300)};def=[{x:me.x+r(-20,20),y:me.y-r(40,75)},{x:me.x+r(-45,45),y:me.y-r(95,140)}];mate=[{x:me.x<175?r(250,320):r(30,100),y:me.y+r(-70,10)},{x:r(30,320),y:r(60,170)}];def.push(mark(mate[1]))}
+  else{me={x:r(80,270),y:r(260,330)};mate=[{x:r(30,150),y:r(60,me.y-140)},{x:r(200,320),y:r(60,me.y-140)}];def=mate.map(mark);def.push({x:r(30,320),y:r(40,90)})}
+  const all=[me,...def,...mate],s={me,def,mate};
+  if(all.every(p=>p.x>=24&&p.x<=326&&p.y>=34&&p.y<=356)&&all.every((p,i)=>all.every((q,j)=>i===j||Math.hypot(p.x-q.x,p.y-q.y)>=28))&&classify(s)===type)return s;
+ }
+ return null;
+}
+function pitchSvg(s,label){
+ const dot=(p,f,rr)=>`<circle cx="${p.x}" cy="${p.y}" r="${rr||13}" fill="${f}"/>`;
+ return `<svg viewBox="0 0 350 380" role="img" aria-label="${label||'위에서 본 경기 장면'}" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:18px;background:#1d6b47">
+ <rect x="10" y="10" width="330" height="360" fill="none" stroke="#9fd3b4" stroke-width="2"/><rect x="85" y="10" width="180" height="80" fill="none" stroke="#9fd3b4" stroke-width="2"/><rect x="135" y="10" width="80" height="30" fill="none" stroke="#9fd3b4" stroke-width="2"/><rect x="150" y="2" width="50" height="8" fill="#f4f7f2"/>
+ ${dot({x:175,y:24},'#f4c430',11)}${s.def.map(p=>dot(p,'#f4f7f2')).join('')}${s.mate.map(p=>dot(p,'#ff7a3d')).join('')}
+ ${s.me?`<circle cx="${s.me.x}" cy="${s.me.y}" r="15" fill="#ff7a3d" stroke="#10231b" stroke-width="3"/><circle cx="${s.me.x+13}" cy="${s.me.y+13}" r="5" fill="#fff" stroke="#10231b"/><text x="${s.me.x-7}" y="${s.me.y+5}" font-size="13" font-weight="900" fill="#10231b">나</text>`:''}</svg>`;
+}
+const LEGEND='<div class="sub" style="font-size:12px;text-align:center">주황 = 우리 편 · 흰색 = 상대 · 노랑 = 골키퍼</div>';
+async function waitAnswer(get,limit,id,step){let w=0;while(get()==null&&w<limit){await wait(step||50,id);w+=step||50}return get()}
+
+/* 실전 판단: 상황 판단 퀴즈 */
+async function runDecide(d){
+ const id=runId,N=15,LIMIT=2500,why={shoot:'슈팅 각이 열려 있고 앞을 막는 수비가 없어요. 망설이지 말고 슈팅!',pass:'앞이 막혀 있고 비어 있는 동료가 있어요. 빈 동료에게 패스!',dribble:'앞에 빈 공간이 넓고 동료들은 수비가 붙어 있어요. 공간으로 치고 나가요!'};
+ const NAME={pass:'패스',dribble:'드리블',shoot:'슈팅'};
+ const types=[];for(let i=0;i<5;i++)types.push('shoot','pass','dribble');types.sort(()=>Math.random()-.5);
+ let ok=0,combo=0,maxC=0,pts=0,times=[],n=0;
+ const end=()=>{const acc=n?ok/n:0,at=times.length?avg(times)/1000:2.5;finish(d,acc*70+clamp((2.5-at)/1.5,0,1)*30,`${n}문제 중 ${ok}개 정답 · 평균 ${at.toFixed(2)}초 · 최대 콤보 ${maxC} · ${pts}점`,'',{acc,combo:maxC,ok,points:pts})};
+ for(n=0;n<N;n++){
+  let type=types[n],s=makeScene(type),ans=null;if(!s){type='shoot';s=makeScene('shoot')}
+  app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${d.name}</h1><div style="font-weight:700;color:#ffb48a">콤보 ${combo} · ${pts}점</div></div>
+  <div class="sub">공을 가진 내가 지금 할 가장 좋은 선택은? ${n+1} / ${N}</div><div class="tbar"><i id="tb"></i></div>${pitchSvg(s)}${LEGEND}
+  <div class="tiles" style="gap:8px">${['pass','dribble','shoot'].map(k=>`<button class="choice" data-k="${k}">${NAME[k]}</button>`).join('')}</div><div id="fb" class="card" style="font-size:14px;min-height:48px">2.5초 안에 골라요</div>${ctrl()}</div>`;
+  bindCtrl(end);
+  const tb=document.getElementById('tb');requestAnimationFrame(()=>{tb.style.transition=`width ${LIMIT}ms linear`;tb.style.width='0%'});
+  const t0=performance.now();
+  app.querySelectorAll('.choice').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(ans==null)ans=b.dataset.k}));
+  await waitAnswer(()=>ans,LIMIT,id);
+  const t=performance.now()-t0,good=ans===type,fb=document.getElementById('fb');
+  app.querySelectorAll('.choice').forEach(b=>{if(b.dataset.k===type)b.classList.add('good');else if(b.dataset.k===ans)b.classList.add('bad')});
+  if(good){ok++;combo++;maxC=Math.max(maxC,combo);times.push(t);const add=40+Math.round(20*clamp(1-t/LIMIT,0,1))+5*Math.min(combo,10);pts+=add;beep(900+Math.min(combo,10)*40,80);fb.textContent=`정답! ${(t/1000).toFixed(1)}초 · +${add}점 · ${why[type]}`}
+  else{combo=0;beep(300,180);fb.textContent=(ans==null?'시간 초과! ':'아쉬워요. ')+'정답은 '+NAME[type]+'. '+why[type]}
+  await wait(good?1600:2600,id);
+ }
+ end();
+}
+
+/* 실전 판단: 스캔 기억 */
+async function runScan(d){
+ const id=runId,N=10,lv=D.lvl.scan||1,show=Math.max(400,1100-(lv-1)*120);
+ const Z=['왼쪽 앞','가운데 앞','오른쪽 앞','왼쪽 뒤','가운데 뒤','오른쪽 뒤'],CX=[65,175,285],CY=[105,245];
+ let ok=0,n=0;
+ const end=()=>{const acc=n?ok/n:0;let nl=lv;if(n>=N&&acc>=.8)nl=Math.min(8,lv+1);else if(n>=N&&acc<.5)nl=Math.max(1,lv-1);D.lvl.scan=nl;
+  finish(d,acc*100,`${n}문제 중 ${ok}개 정답 · 보는 시간 ${(show/1000).toFixed(1)}초 · 단계 ${lv}`,nl!==lv?`<div class="card">다음 단계: ${nl}</div>`:'',{acc,ok})};
+ for(n=0;n<N;n++){
+  const empty=Math.floor(Math.random()*6),zones=[0,1,2,3,4,5].filter(z=>z!==empty),mates=1+Math.floor(Math.random()*4),team=zones.map((z,i)=>i<mates);team.sort(()=>Math.random()-.5);
+  const def=[],mate=[];zones.forEach((z,i)=>{const p={x:CX[z%3]+Math.round(rnd(-25,25)),y:CY[Math.floor(z/3)]+Math.round(rnd(-30,30))};(team[i]?mate:def).push(p)});
+  const q=Math.random()<.6?'empty':'count';let ans=null;
+  app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${d.name}</h1><div style="font-weight:700;color:#ffb48a">${ok} / ${n} · 단계 ${lv}</div></div>
+  <div class="sub">${n+1} / ${N} · 장면이 ${(show/1000).toFixed(1)}초 동안 보여요</div><div id="sc">${pitchSvg({def,mate,me:{x:175,y:345}})}</div>${LEGEND}<div id="qa"></div>${ctrl()}</div>`;
+  bindCtrl(end);
+  await wait(show,id);
+  document.getElementById('sc').innerHTML=`<div class="field" style="height:auto;min-height:0;aspect-ratio:350/380;max-width:420px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr 1fr;gap:8px;padding:10px;background:#1d6b47">${q==='empty'?Z.map((z,i)=>`<button class="choice" data-k="${i}" style="background:transparent;border:2px dashed #9fd3b4;font-size:14px">${z}</button>`).join(''):''}</div>`;
+  const qa=document.getElementById('qa');
+  qa.innerHTML=q==='empty'?'<div style="font-size:20px;font-weight:900">빈 공간은 어디였나요?</div>':`<div style="font-size:20px;font-weight:900;margin-bottom:8px">우리 편(주황)은 몇 명이었나요?</div><div class="tiles" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[1,2,3,4].map(k=>`<button class="choice" data-k="${k}">${k}명</button>`).join('')}</div>`;
+  app.querySelectorAll('.choice').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(ans==null)ans=+b.dataset.k}));
+  await waitAnswer(()=>ans,8000,id,100);
+  const right=q==='empty'?empty:mates,good=ans===right;
+  app.querySelectorAll('.choice').forEach(b=>{if(+b.dataset.k===right)b.classList.add('good');else if(+b.dataset.k===ans)b.classList.add('bad')});
+  if(good){ok++;beep(1000,80)}else beep(300,180);
+  qa.insertAdjacentHTML('beforeend',`<div class="card" style="margin-top:8px;font-size:14px">${good?'정답!':'정답은 '+(q==='empty'?Z[empty]:mates+'명')+'이에요.'}</div>`);
+  await wait(1300,id);
+ }
+ end();
+}
+
+/* 실전 판단: 골키퍼 읽기 */
+async function runKeeper(d){
+ const id=runId,N=15,LIMIT=1600,lv=D.lvl.keeper||1,amp=Math.max(6,30-(lv-1)*4);
+ let ok=0,n=0,times=[];
+ const end=()=>{const acc=n?ok/n:0,at=times.length?avg(times)/1000:1.6;let nl=lv;if(n>=N&&acc>=.85)nl=Math.min(7,lv+1);else if(n>=N&&acc<.6)nl=Math.max(1,lv-1);D.lvl.keeper=nl;
+  finish(d,acc*70+clamp((1.4-at)/0.9,0,1)*30,`${n}번 중 ${ok}번 맞힘 · 평균 ${at.toFixed(2)}초 · 단계 ${lv}`,nl!==lv?`<div class="card">다음 단계: ${nl}</div>`:'',{acc,ok})};
+ for(n=0;n<N;n++){
+  const lean=Math.random()<.5?-1:1;let ans=null;
+  app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${d.name}</h1><div style="font-weight:700;color:#ffb48a">${ok} / ${n} · 단계 ${lv}</div></div>
+  <div class="sub">${n+1} / ${N} · 골키퍼가 기운 반대쪽 구석으로 차요</div><div class="tbar"><i id="tb"></i></div>
+  <svg viewBox="0 0 350 240" role="img" aria-label="골대와 골키퍼" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:18px;background:#1d6b47">
+  <rect x="25" y="40" width="300" height="160" fill="none" stroke="#f4f7f2" stroke-width="6"/><line x1="25" y1="200" x2="325" y2="200" stroke="#9fd3b4" stroke-width="2"/>
+  <g id="gk" style="opacity:0"><g transform="translate(${175+lean*amp} 0) rotate(${lean*amp*0.6} 0 200)"><rect x="-16" y="118" width="32" height="56" rx="10" fill="#f4c430"/><circle cx="0" cy="104" r="13" fill="#f4c430"/><line x1="-16" y1="128" x2="-44" y2="${150-lean*10}" stroke="#f4c430" stroke-width="8" stroke-linecap="round"/><line x1="16" y1="128" x2="44" y2="${150+lean*10}" stroke="#f4c430" stroke-width="8" stroke-linecap="round"/><line x1="-8" y1="172" x2="-14" y2="198" stroke="#f4c430" stroke-width="8" stroke-linecap="round"/><line x1="8" y1="172" x2="14" y2="198" stroke="#f4c430" stroke-width="8" stroke-linecap="round"/></g></g></svg>
+  <div class="row"><button class="choice" data-k="-1" style="flex:1">왼쪽 구석</button><button class="choice" data-k="1" style="flex:1">오른쪽 구석</button></div><div id="fb" class="card" style="font-size:14px">준비…</div>${ctrl()}</div>`;
+  bindCtrl(end);
+  await wait(rnd(700,1500),id);
+  document.getElementById('gk').style.opacity='1';document.getElementById('fb').textContent='지금!';
+  const tb=document.getElementById('tb');requestAnimationFrame(()=>{tb.style.transition=`width ${LIMIT}ms linear`;tb.style.width='0%'});
+  const t0=performance.now();
+  app.querySelectorAll('.choice').forEach(b=>b.addEventListener('pointerdown',e=>{e.preventDefault();if(ans==null)ans=+b.dataset.k}));
+  await waitAnswer(()=>ans,LIMIT,id);
+  const right=-lean,good=ans===right,t=performance.now()-t0;
+  app.querySelectorAll('.choice').forEach(b=>{if(+b.dataset.k===right)b.classList.add('good');else if(+b.dataset.k===ans)b.classList.add('bad')});
+  if(good){ok++;times.push(t);beep(1000,80);document.getElementById('fb').textContent=`골! ${(t/1000).toFixed(2)}초`}
+  else{beep(300,180);document.getElementById('fb').textContent=ans==null?'시간 초과!':'막혔어요. 골키퍼가 기운 반대쪽이에요.'}
+  await wait(1100,id);
+ }
+ end();
+}
+
+/* 게임형: 1분 타깃 챌린지 */
+async function runTarget(d){
+ const id=runId,LEN=60000;let pts=0,combo=0,maxC=0,hit=0,miss=0,held=0,red=0,el=0,best=D.best.target;
+ app.innerHTML=`<div class="col"><div class="between"><h1 style="font-size:20px">${d.name}</h1><div id="tm" style="font-size:22px;font-weight:900;color:#ffb48a">60</div></div>
+ <div class="tiles" style="text-align:center"><div class="card"><div class="sub">점수</div><b id="pt" style="font-size:22px">0</b></div><div class="card"><div class="sub">콤보</div><b id="cb" style="font-size:22px">0</b></div><div class="card"><div class="sub">최고 기록</div><b style="font-size:22px">${best==null?'-':best}</b></div></div>
+ <div class="field" id="fd" style="height:50vh"></div><div class="sub">초록은 바로 터치, 빨강은 참기. 콤보 5부터 2점, 10부터 3점이에요.</div>${ctrl()}</div>`;
+ const fd=document.getElementById('fd'),upd=()=>{document.getElementById('pt').textContent=pts;document.getElementById('cb').textContent=combo};
+ const end=async()=>{runId++;await new Promise(r=>setTimeout(r,50));finish(d,pts/60*100,`${pts}점 · 맞힘 ${hit} · 놓침 ${miss} · 빨강 참음 ${held} / ${held+red} · 최대 콤보 ${maxC}`,'',{points:pts,held,combo:maxC},pts)};
+ bindCtrl(end);
+ function spawn(){
+  const isRed=Math.random()<.2,b=document.createElement('button'),W=fd.clientWidth||320,H=fd.clientHeight||360;
+  b.className='tgt';b.setAttribute('aria-label',isRed?'빨강, 참기':'초록, 터치');b.style.background=isRed?'#e5484d':'#2fbf71';b.style.left=Math.round(rnd(4,Math.max(5,W-78)))+'px';b.style.top=Math.round(rnd(4,Math.max(5,H-78)))+'px';
+  let gone=false;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(gone)return;gone=true;b.remove();
+   if(isRed){red++;combo=0;pts=Math.max(0,pts-3);beep(250,180)}else{hit++;combo++;maxC=Math.max(maxC,combo);pts+=combo>=10?3:combo>=5?2:1;beep(900+Math.min(combo,10)*40,50)}upd()});
+  fd.appendChild(b);
+  later(()=>{if(gone)return;gone=true;b.remove();if(isRed)held++;else{miss++;combo=0}upd()},isRed?1300:1100);
+ }
+ say('시작');await wait(1200,id);
+ while(el<LEN){const g=rnd(450,800);await wait(g,id);el+=g;document.getElementById('tm').textContent=Math.max(0,Math.ceil((LEN-el)/1000));if(el<LEN)spawn()}
+ await wait(1400,id);
+ end();
 }
 
 /* 기록 */
@@ -445,6 +688,8 @@ function hist(){
  <div class="card col" style="gap:4px;font-size:14px"><b>회복 기록</b>${pains.length?pains.map(c=>`<div>${short(c.date)} 통증 ${c.pain} · 그날은 가벼운 훈련만</div>`).join(''):'<div class="sub">최근 14일 동안 통증 3 이상인 날은 없어요</div>'}${p7.length?`<div class="sub">최근 7일 통증 ${Math.min(...p7)}~${Math.max(...p7)}</div>`:''}</div>
  <h2>최근 훈련</h2><div class="list">${recent.length?recent.map(s=>`<div><span>${short(s.date)} ${esc(drill(s.drill)?drill(s.drill).name:s.drill)}</span><span>${s.score}점</span></div>`).join(''):'<span class="sub">아직 훈련 기록이 없어요</span>'}</div>
  ${rx.length?`<h2>ReactionX 기록</h2><div class="list">${rx.map(r=>`<div><span>${short(r.date)} ${esc(r.mode)}</span><span>평균 ${r.avg}초${r.fast?' · 최고 '+r.fast+'초':''}</span></div>`).join('')}</div>`:''}
+ <h2>배지 ${D.badges.length} / ${BADGES.length}</h2><div class="chips">${BADGES.map(([k,n])=>`<span class="badge ${D.badges.includes(k)?'on':''}">${n}</span>`).join('')}</div>
+ ${Object.keys(D.best).length?`<h2>개인 최고 기록</h2><div class="list">${DRILLS.filter(x=>D.best[x.id]!=null).map(x=>`<div><span>${x.name}</span><span>${D.best[x.id]}${x.id==='target'?'점(타깃)':'점'}</span></div>`).join('')}</div>`:''}
  <button class="btn ghost" id="wk">주간 요약 복사</button><div id="out"></div></div>`;
  bind('#wk',()=>copyBox(summary()));
 }
