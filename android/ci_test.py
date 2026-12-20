@@ -180,6 +180,30 @@ def main():
 
     time.sleep(4)
     screenshot("03_app")
+    # apk.json 의 testLogin 이 있으면 로그인까지 해 보고 다음 화면을 찍음
+    tl = CFG.get("testLogin")
+    if tl and last.get("app") and not last.get("exc"):
+        js = """(() => {
+          const setv = (el, v) => { const d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+            d.set.call(el, v); el.dispatchEvent(new Event('input', {bubbles: true})); };
+          const t = document.querySelector('[data-testid="stTextInput"] input[type="text"]');
+          const p = document.querySelector('input[type="password"]');
+          if (%s && t) setv(t, %s);
+          if (p) setv(p, %s);
+          setTimeout(() => { const b = document.querySelector('[data-testid="stFormSubmitButton"] button') ||
+            [...document.querySelectorAll('button')].find(x => /로그인|입장|시작/.test(x.innerText));
+            if (b) b.click(); }, 500);
+          return !!p; })()""" % (json.dumps(bool(tl.get("user"))), json.dumps(tl.get("user", "")),
+                                 json.dumps(tl.get("password", "")))
+        log("login attempt:", page.eval(js))
+        time.sleep(25)
+        st2 = json.loads(page.eval(STATE_JS))
+        log("after login:", st2["text"][:300], "exc:", st2["exc"])
+        screenshot("04_after_login")
+        last["after_login"] = st2
+        if st2["exc"]:
+            last["exc"] = st2["exc"]
+
     # 다운로드 버튼이 있으면 하나 눌러서 폰에 저장되는지 확인
     if last.get("app") and not last.get("exc"):
         n = page.eval("""(() => { const b = document.querySelector('[data-testid="stDownloadButton"] button');

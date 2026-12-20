@@ -40,5 +40,9 @@
     "upw": "test1234"
   },
   "dropRequirements": [],
-  "idbfs": []
+  "idbfs": [],
+  "testLogin": {
+    "user": "test",
+    "password": "test1234"
+  }
 }
