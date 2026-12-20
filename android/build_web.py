@@ -11,7 +11,7 @@ Streamlit 앱 APK (폰 안에서 실행) - build_web.py
   5) .map 파일 같은 필요 없는 파일을 지워 APK 크기를 줄임
 
 실행: python android/build_web.py   (저장소 맨 위 폴더에서)
-필요: node 22, npm (안에서 npx @stlite/cli 를 씀)
+필요: node 22, npm (android/.tool 에 @stlite/cli·@stlite/browser 를 받아 씀)
 
 변경 이력
   - 1.0.0 (2026-12-20) 첫 버전
@@ -28,7 +28,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-STLITE_CLI = "@stlite/cli@0.5.3"
+STLITE_PKGS = ["@stlite/cli@0.5.3", "@stlite/browser@1.14.0"]
 ROOT = Path(__file__).resolve().parent.parent
 ANDROID = ROOT / "android"
 OUT = ANDROID / "app" / "src" / "main" / "assets" / "www"
@@ -110,10 +110,15 @@ def main() -> None:
         if OUT.exists():
             shutil.rmtree(OUT)
         OUT.parent.mkdir(parents=True, exist_ok=True)
-        cmd = ["npx", "-y", STLITE_CLI, "web", str(stage), "-o", str(OUT),
+        tool = ANDROID / ".tool"
+        tool.mkdir(exist_ok=True)
+        if not (tool / "package.json").exists():
+            (tool / "package.json").write_text('{"name":"apk-tool","private":true}', encoding="utf-8")
+        subprocess.run(["npm", "install", "--no-audit", "--no-fund", *STLITE_PKGS], cwd=tool, check=True)
+        cmd = [str(tool / "node_modules" / ".bin" / "stlite"), "web", str(stage), "-o", str(OUT),
                "--entrypoint", cfg.get("entrypoint", "app.py")]
         print("run:", " ".join(cmd), flush=True)
-        subprocess.run(cmd, check=True)
+        subprocess.run(cmd, check=True, cwd=tool)
 
     files = sorted(p.relative_to(OUT / "app_files").as_posix()
                    for p in (OUT / "app_files").rglob("*") if p.is_file())
