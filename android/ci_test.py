@@ -154,6 +154,11 @@ def main():
             f"text={st['text'][:80]!r} body={st.get('body', '')[:120]!r}")
         if st["exc"]:
             break
+        if "Error during booting" in st.get("body", "") or "Error" in st.get("body", "")[:40]:
+            full = page.eval("document.body.innerText.slice(0, 6000)")
+            log("BOOT ERROR:\n" + str(full))
+            last["boot_error"] = str(full)[:3000]
+            break
         if st["app"] and not st["running"] and len(st["text"].strip()) > 5:
             stable += 1
             if stable >= 3:
