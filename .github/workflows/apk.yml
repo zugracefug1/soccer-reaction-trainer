@@ -135,7 +135,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - run: pip install websocket-client
+      - run: pip install websocket-client pillow
 
       - name: 에뮬레이터에서 켜 보기
         uses: reactivecircus/android-emulator-runner@v2

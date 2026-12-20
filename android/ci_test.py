@@ -46,9 +46,22 @@ def adb(*args, check=False):
 
 
 def screenshot(name):
-    with open(OUT / f"{name}.png", "wb") as f:
+    path = OUT / f"{name}.png"
+    with open(path, "wb") as f:
         subprocess.run(["adb", "exec-out", "screencap", "-p"], stdout=f, check=False)
     log("screenshot", name)
+    # 로그에서도 볼 수 있게 작은 JPEG 를 base64 로 찍어 둠 (Actions 로그만 읽을 수 있을 때용)
+    try:
+        import base64
+        import io
+        from PIL import Image
+        im = Image.open(path).convert("RGB")
+        im.thumbnail((360, 800))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=60)
+        print(f"@@IMG {name} " + base64.b64encode(buf.getvalue()).decode(), flush=True)
+    except Exception as e:  # noqa: BLE001
+        log("thumb fail", e)
 
 
 class Page:
@@ -101,6 +114,7 @@ STATE_JS = r"""
     exc,
     iframes,
     text: (main ? main.innerText : document.body.innerText).slice(0, 700),
+    body: document.body.innerText.slice(0, 300),
   });
 })()
 """
@@ -137,7 +151,7 @@ def main():
             continue
         last = st
         log(f"[{int(time.time()-t0)}s] app={st['app']} running={st['running']} exc={len(st['exc'])} "
-            f"text={st['text'][:80]!r}")
+            f"text={st['text'][:80]!r} body={st.get('body', '')[:120]!r}")
         if st["exc"]:
             break
         if st["app"] and not st["running"] and len(st["text"].strip()) > 5:
@@ -161,6 +175,10 @@ def finish(ok, last):
     logcat = subprocess.run(["adb", "logcat", "-d", "-s", "StliteApk:*", "chromium:*"],
                             capture_output=True, text=True).stdout
     (OUT / "logcat.txt").write_text(logcat[-200000:], encoding="utf-8")
+    lines = [ln for ln in logcat.splitlines() if "console" in ln or "chromium" in ln]
+    print("---- logcat (마지막 120줄) ----")
+    for ln in lines[-120:]:
+        print(ln[:400])
     (OUT / "log.txt").write_text("\n".join(LOG), encoding="utf-8")
     (OUT / "result.json").write_text(json.dumps({"ok": ok, "last": last}, ensure_ascii=False, indent=1),
                                      encoding="utf-8")
