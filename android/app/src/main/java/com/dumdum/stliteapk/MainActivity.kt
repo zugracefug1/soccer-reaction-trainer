@@ -298,6 +298,7 @@ class MainActivity : Activity() {
                 val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
                     ?: throw IllegalStateException("insert failed")
                 contentResolver.openOutputStream(uri)!!.use { it.write(bytes) }
+                Log.i(TAG, "saved file $safe (${bytes.size} bytes)")
                 runOnUiThread {
                     Toast.makeText(this@MainActivity, "다운로드 폴더에 저장했어요: $safe", Toast.LENGTH_LONG).show()
                 }

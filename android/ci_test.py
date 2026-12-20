@@ -129,9 +129,17 @@ def main():
         log("FAIL: devtools not reachable")
         return finish(False, {})
 
-    time.sleep(3)
-    st = json.loads(page.eval(STATE_JS))
-    if st["setup"]:
+    # 처음 설정 화면이 뜨는지 또는 앱이 불러와지기 시작하는지 잠깐 기다림
+    st = {}
+    for _ in range(30):
+        time.sleep(1)
+        try:
+            st = json.loads(page.eval(STATE_JS))
+        except Exception:  # noqa: BLE001
+            continue
+        if st["setup"] or st["app"]:
+            break
+    if st.get("setup"):
         screenshot("01_setup")
         vals = CFG.get("testValues", {})
         page.eval(f"localStorage.setItem('apk_setup_v1', {json.dumps(json.dumps(vals))}); location.replace('index.html'); 1")
@@ -172,6 +180,16 @@ def main():
 
     time.sleep(4)
     screenshot("03_app")
+    # 다운로드 버튼이 있으면 하나 눌러서 폰에 저장되는지 확인
+    if last.get("app") and not last.get("exc"):
+        n = page.eval("""(() => { const b = document.querySelector('[data-testid="stDownloadButton"] button');
+            if (!b) return 0; b.click(); return 1; })()""")
+        if n:
+            time.sleep(8)
+            saved = "saved file" in subprocess.run(["adb", "logcat", "-d", "-s", "StliteApk:I"],
+                                                   capture_output=True, text=True).stdout
+            log("download button test:", "saved" if saved else "NOT saved")
+            last["download_saved"] = saved
     ok = bool(last.get("app")) and not last.get("exc") and stable >= 3
     return finish(ok, last)
 

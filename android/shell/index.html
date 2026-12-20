@@ -8,7 +8,7 @@
    · 앱에 비밀값(비밀번호·GitHub 열쇠 등)이 필요하면 처음 한 번 입력 화면을 보여 주고,
      값은 이 폰 안(앱 저장소)에만 저장 → 앱이 켜질 때 .streamlit/secrets.toml 로 넣어 줌. APK 파일에는 들어 있지 않음
    · ?setup=1 로 열면 입력 화면을 다시 보여 줌 (앱 아이콘 길게 누르기 → 설정 다시 하기)
-   · 다운로드 버튼 → 폰의 다운로드 폴더에 저장 (AndroidApp.saveFile)
+   · 다운로드 버튼 → 폰의 다운로드 폴더에 저장 (AndroidApp.saveFile, /media/ 주소는 폰 안 파이썬에서 직접 받음)
    · 아래 __CFG__ 자리는 build_web.py 가 앱마다 채움 (앱 파일 목록·시작 파일·설정 항목·테마)
 
   변경 이력
@@ -60,10 +60,23 @@
     if (!window.AndroidApp) return;
     const revoke = URL.revokeObjectURL.bind(URL);
     URL.revokeObjectURL = (u) => setTimeout(() => revoke(u), 60000); // 저장할 시간을 벌어 줌
+    async function getBlob(href) {
+      // Streamlit 서버 주소(/media/...)는 폰 안의 파이썬(kernel)에게 직접 받아 옴
+      const u = new URL(href, location.href);
+      const i = u.pathname.indexOf("/media/");
+      if (u.protocol.startsWith("http") && i >= 0 && window.__stlite) {
+        const res = await window.__stlite._kernel.sendHttpRequest({
+          method: "GET", path: u.pathname.slice(i) + u.search, headers: {}, body: "" });
+        if (res.statusCode !== 200) throw new Error("media " + res.statusCode);
+        const type = res.headers.get("Content-Type") || "";
+        return new Blob([res.body], type ? { type } : undefined);
+      }
+      return await (await fetch(href)).blob();
+    }
     async function save(a) {
       try {
         const name = a.getAttribute("download") || "download";
-        const blob = await (await fetch(a.href)).blob();
+        const blob = await getBlob(a.href);
         const fr = new FileReader();
         fr.onload = () => {
           const s = String(fr.result);
@@ -72,7 +85,7 @@
         fr.readAsDataURL(blob);
       } catch (e) { console.error("download failed", e); }
     }
-    const isLocal = (a) => /^(blob:|data:)/.test(a.href || "");
+    const isLocal = (a) => /^(blob:|data:)/.test(a.href || "") || /\/media\//.test(a.href || "");
     const click = HTMLAnchorElement.prototype.click;
     HTMLAnchorElement.prototype.click = function () {
       if (this.hasAttribute("download") && isLocal(this)) { save(this); return; }
@@ -171,7 +184,7 @@ async function start(vals) {
     streamlitConfig: CFG.streamlitConfig || {},
   };
   if (CFG.idbfs && CFG.idbfs.length) opts.idbfsMountpoints = CFG.idbfs;
-  mount(opts, document.getElementById("root"));
+  window.__stlite = mount(opts, document.getElementById("root"));
 }
 
 const vals = loadVals();
