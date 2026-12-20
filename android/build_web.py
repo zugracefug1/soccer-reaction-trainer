@@ -131,6 +131,10 @@ def main() -> None:
         "idbfs": cfg.get("idbfs", []),
         "streamlitConfig": streamlit_config(),
     }
+    # 안드로이드 빌드가 .gz 로 끝나는 assets 를 다르게 다루므로 이름을 바꿔 둠
+    snap = OUT / "site-packages-snapshot.tar.gz"
+    if snap.exists():
+        snap.rename(OUT / "site-packages-snapshot.tgz.bin")
     html = (ANDROID / "shell" / "index.html").read_text(encoding="utf-8")
     html = html.replace("__TITLE__", cfg["name"]).replace(
         "__CFG__", json.dumps(shell_cfg, ensure_ascii=False))

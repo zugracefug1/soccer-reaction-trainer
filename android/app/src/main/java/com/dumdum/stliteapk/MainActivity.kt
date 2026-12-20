@@ -187,6 +187,7 @@ class MainActivity : Activity() {
                 val stream = assets.open(path)
                 WebResourceResponse(mime, if (text) "utf-8" else null, 200, "OK", headers(), stream)
             } catch (e: FileNotFoundException) {
+                Log.w(TAG, "404 $path")
                 notFound()
             } catch (e: Exception) {
                 Log.w(TAG, "asset $path", e)

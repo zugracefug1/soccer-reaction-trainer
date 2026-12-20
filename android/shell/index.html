@@ -153,7 +153,7 @@ function showSetup(vals) {
 async function start(vals) {
   const pyodideUrl = new URL("./pyodide/pyodide.mjs", document.baseURI).href;
   const [snapshot, prebuiltText] = await Promise.all([
-    fetch("./site-packages-snapshot.tar.gz").then((r) => r.arrayBuffer()),
+    fetch("./site-packages-snapshot.tgz.bin").then((r) => r.arrayBuffer()),
     fetch("./prebuilt-packages.txt").then((r) => r.text()),
   ]);
   const files = {};
