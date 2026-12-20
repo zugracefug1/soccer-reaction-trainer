@@ -1,0 +1,44 @@
+{
+  "appId": "com.dumdum.soccertrainer",
+  "name": "축구 반응 훈련",
+  "version": "1.2.0",
+  "fileName": "SoccerReactionTrainer",
+  "entrypoint": "app.py",
+  "exclude": [
+    "README.md"
+  ],
+  "setup": {
+    "title": "처음 설정",
+    "intro": "앱에 들어갈 아이디와 비밀번호를 정해 주세요. 이 폰에서만 쓰여요. 기록은 아이디별로 이 폰에 저장돼요.",
+    "fields": [
+      {
+        "name": "uid",
+        "label": "아이디",
+        "type": "text",
+        "required": true,
+        "placeholder": "영문·숫자"
+      },
+      {
+        "name": "upw",
+        "label": "비밀번호",
+        "type": "password",
+        "required": true
+      }
+    ],
+    "parts": [
+      {
+        "template": "[users]\n{{uid}} = {{upw}}",
+        "requires": [
+          "uid",
+          "upw"
+        ]
+      }
+    ]
+  },
+  "testValues": {
+    "uid": "test",
+    "upw": "test1234"
+  },
+  "dropRequirements": [],
+  "idbfs": []
+}

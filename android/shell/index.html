@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<!--
+  Streamlit 앱 APK (폰 안에서 실행) - 시작 화면 (index.html)
+  버전: 1.0.0 (2026-12-20)
+
+  현재 기능
+   · APK 안에 든 파이썬(Pyodide)과 Streamlit(stlite)으로 앱을 폰 안에서 바로 실행 (인터넷 없이 켜짐)
+   · 앱에 비밀값(비밀번호·GitHub 열쇠 등)이 필요하면 처음 한 번 입력 화면을 보여 주고,
+     값은 이 폰 안(앱 저장소)에만 저장 → 앱이 켜질 때 .streamlit/secrets.toml 로 넣어 줌. APK 파일에는 들어 있지 않음
+   · ?setup=1 로 열면 입력 화면을 다시 보여 줌 (앱 아이콘 길게 누르기 → 설정 다시 하기)
+   · 다운로드 버튼 → 폰의 다운로드 폴더에 저장 (AndroidApp.saveFile)
+   · 아래 __CFG__ 자리는 build_web.py 가 앱마다 채움 (앱 파일 목록·시작 파일·설정 항목·테마)
+
+  변경 이력
+   - 1.0.0 (2026-12-20) 첫 버전
+-->
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+<title>__TITLE__</title>
+<link rel="stylesheet" href="./stlite.css" />
+<style>
+  html, body { margin: 0; background: #fff; }
+  .apk-wrap { font-family: system-ui, -apple-system, "Noto Sans KR", sans-serif; color: #1c1c24;
+    max-width: 480px; margin: 0 auto; padding: 28px 20px; box-sizing: border-box; }
+  .apk-boot { min-height: 80vh; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; gap: 14px; }
+  .apk-boot h1 { font-size: 20px; margin: 0; }
+  .apk-boot p { font-size: 14px; color: #5b5b66; margin: 0; line-height: 1.5; }
+  .apk-spin { width: 34px; height: 34px; border: 3px solid #e3e3ea; border-top-color: #2b6be4;
+    border-radius: 50%; animation: apkspin 0.9s linear infinite; }
+  @keyframes apkspin { to { transform: rotate(360deg); } }
+  .apk-setup h1 { font-size: 20px; margin: 0 0 6px; }
+  .apk-setup .lead { font-size: 14px; color: #5b5b66; margin: 0 0 18px; line-height: 1.5; }
+  .apk-field { margin-bottom: 14px; }
+  .apk-field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .apk-field input { width: 100%; box-sizing: border-box; height: 44px; padding: 0 12px;
+    border: 1px solid #d5d5de; border-radius: 8px; font-size: 16px; }
+  .apk-field .help { font-size: 12px; color: #7a7a86; margin-top: 4px; line-height: 1.4; }
+  .apk-btn { width: 100%; height: 48px; border: 0; border-radius: 10px; background: #2b6be4;
+    color: #fff; font-size: 16px; font-weight: 700; margin-top: 6px; }
+  .apk-note { font-size: 12px; color: #7a7a86; margin-top: 14px; line-height: 1.5; }
+  .apk-err { color: #c62828; font-size: 13px; min-height: 18px; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="apk-wrap apk-boot">
+    <div class="apk-spin"></div>
+    <h1 id="boot-title"></h1>
+    <p>앱을 준비하고 있어요.<br />처음 켤 때는 20~40초쯤 걸릴 수 있어요.</p>
+  </div>
+</div>
+<div id="setup" class="apk-wrap apk-setup" hidden></div>
+
+<script>
+  // 다운로드 버튼: 파일을 폰의 다운로드 폴더에 저장
+  (function () {
+    if (!window.AndroidApp) return;
+    const revoke = URL.revokeObjectURL.bind(URL);
+    URL.revokeObjectURL = (u) => setTimeout(() => revoke(u), 60000); // 저장할 시간을 벌어 줌
+    async function save(a) {
+      try {
+        const name = a.getAttribute("download") || "download";
+        const blob = await (await fetch(a.href)).blob();
+        const fr = new FileReader();
+        fr.onload = () => {
+          const s = String(fr.result);
+          window.AndroidApp.saveFile(name, blob.type || "", s.slice(s.indexOf(",") + 1));
+        };
+        fr.readAsDataURL(blob);
+      } catch (e) { console.error("download failed", e); }
+    }
+    const isLocal = (a) => /^(blob:|data:)/.test(a.href || "");
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.hasAttribute("download") && isLocal(this)) { save(this); return; }
+      return click.call(this);
+    };
+    document.addEventListener("click", (e) => {
+      const a = e.target && e.target.closest ? e.target.closest("a[download]") : null;
+      if (a && isLocal(a)) { e.preventDefault(); save(a); }
+    }, true);
+  })();
+</script>
+
+<script type="module">
+import { mount } from "./stlite.js";
+
+const CFG = __CFG__;
+const KEY = "apk_setup_v1";
+const params = new URLSearchParams(location.search);
+document.getElementById("boot-title").textContent = CFG.title;
+
+function loadVals() {
+  try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { return null; }
+}
+function ready(vals) {
+  if (!CFG.setup) return true;
+  if (!CFG.setup.fields.some((f) => f.required)) return true; // 선택 항목만 있으면 바로 시작
+  if (!vals) return false;
+  return CFG.setup.fields.every((f) => !f.required || (vals[f.name] || "").trim() !== "");
+}
+function secretsToml(vals) {
+  let out = "";
+  for (const p of CFG.setup.parts) {
+    if ((p.requires || []).every((k) => (vals[k] || "").trim() !== "")) {
+      out += p.template.replace(/\{\{(\w+)\}\}/g, (_, k) => JSON.stringify(String(vals[k] ?? "").trim())) + "\n";
+    }
+  }
+  return out;
+}
+
+function showSetup(vals) {
+  const box = document.getElementById("setup");
+  document.getElementById("root").hidden = true;
+  box.hidden = false;
+  const s = CFG.setup;
+  box.innerHTML = "";
+  const h = document.createElement("h1"); h.textContent = s.title || "처음 설정"; box.appendChild(h);
+  const lead = document.createElement("p"); lead.className = "lead"; lead.textContent = s.intro || ""; box.appendChild(lead);
+  const inputs = {};
+  for (const f of s.fields) {
+    const wrap = document.createElement("div"); wrap.className = "apk-field";
+    const lab = document.createElement("label"); lab.textContent = f.label + (f.required ? "" : " (선택)");
+    const inp = document.createElement("input");
+    inp.type = f.type === "password" ? "password" : "text";
+    inp.autocomplete = "off"; inp.autocapitalize = "off"; inp.spellcheck = false;
+    inp.placeholder = f.placeholder || "";
+    inp.value = (vals && vals[f.name] != null) ? vals[f.name] : (f.default || "");
+    lab.htmlFor = inp.id = "f_" + f.name;
+    wrap.appendChild(lab); wrap.appendChild(inp);
+    if (f.help) { const hp = document.createElement("div"); hp.className = "help"; hp.textContent = f.help; wrap.appendChild(hp); }
+    box.appendChild(wrap);
+    inputs[f.name] = inp;
+  }
+  const err = document.createElement("div"); err.className = "apk-err"; box.appendChild(err);
+  const btn = document.createElement("button"); btn.className = "apk-btn"; btn.textContent = "저장하고 시작"; box.appendChild(btn);
+  const note = document.createElement("p"); note.className = "apk-note";
+  note.textContent = "입력한 값은 이 폰의 앱 안에만 저장돼요. APK 파일이나 GitHub에는 들어가지 않아요. 나중에 바꾸려면 앱 아이콘을 길게 눌러 '설정 다시 하기'를 고르세요.";
+  box.appendChild(note);
+  btn.onclick = () => {
+    const v = {};
+    for (const f of s.fields) v[f.name] = inputs[f.name].value.trim();
+    const miss = s.fields.filter((f) => f.required && !v[f.name]);
+    if (miss.length) { err.textContent = miss.map((f) => f.label).join(", ") + " 을(를) 넣어 주세요."; return; }
+    localStorage.setItem(KEY, JSON.stringify(v));
+    location.replace("index.html");
+  };
+}
+
+async function start(vals) {
+  const pyodideUrl = new URL("./pyodide/pyodide.mjs", document.baseURI).href;
+  const [snapshot, prebuiltText] = await Promise.all([
+    fetch("./site-packages-snapshot.tar.gz").then((r) => r.arrayBuffer()),
+    fetch("./prebuilt-packages.txt").then((r) => r.text()),
+  ]);
+  const files = {};
+  for (const f of CFG.files) {
+    files[f] = { url: "./app_files/" + f.split("/").map(encodeURIComponent).join("/") };
+  }
+  if (CFG.setup) files[".streamlit/secrets.toml"] = secretsToml(vals || {});
+  const opts = {
+    entrypoint: CFG.entrypoint,
+    files,
+    archives: [{ buffer: snapshot, format: "gztar", options: { extractDir: "/" } }],
+    prebuiltPackageNames: prebuiltText.split("\n").map((s) => s.trim()).filter(Boolean),
+    pyodideUrl,
+    requirements: [],
+    streamlitConfig: CFG.streamlitConfig || {},
+  };
+  if (CFG.idbfs && CFG.idbfs.length) opts.idbfsMountpoints = CFG.idbfs;
+  mount(opts, document.getElementById("root"));
+}
+
+const vals = loadVals();
+if (CFG.setup && (params.get("setup") === "1" || !ready(vals))) showSetup(vals);
+else start(vals);
+</script>
+</body>
+</html>
